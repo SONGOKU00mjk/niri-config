@@ -1,0 +1,7 @@
+*.swp
+*.swo
+*~
+.DS_Store
+niri/rice/current/
+niri/rice/state/
+__pycache__/
