@@ -65,7 +65,7 @@ window-rule {
 
 // Blur terminal backgrounds.
 window-rule {
-    match app-id=r#"^(Alacritty|foot)$"#
+    match app-id="foot"
     background-effect {
         blur true
     }

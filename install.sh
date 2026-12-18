@@ -90,7 +90,6 @@ install_deps() {
             need waybar waybar
             need mako mako
             need foot foot
-            need alacritty alacritty
             need python3 python
             need slurp slurp
             need grim grim
@@ -108,7 +107,6 @@ install_deps() {
             need waybar waybar
             need mako mako-notifier
             need foot foot
-            need alacritty alacritty
             need python3 python3
             need slurp slurp
             need grim grim
@@ -129,7 +127,6 @@ install_deps() {
             need waybar waybar
             need mako mako
             need foot foot
-            need alacritty alacritty
             need python3 python3
             need slurp slurp
             need grim grim
@@ -147,7 +144,6 @@ install_deps() {
             need waybar waybar
             need mako mako
             need foot foot
-            need alacritty alacritty
             need python3 python3
             need slurp slurp
             need grim grim
@@ -207,7 +203,7 @@ mkdir -p "$BIN_DIR" \
     "$CONFIG_HOME/niri/rice/current" "$CONFIG_HOME/niri/rice/state" \
     "$CONFIG_HOME/waybar/modules" "$CONFIG_HOME/waybar/rice" "$CONFIG_HOME/waybar/scripts" \
     "$CONFIG_HOME/mako/rice" "$CONFIG_HOME/foto/rice" \
-    "$CONFIG_HOME/foot" "$CONFIG_HOME/alacritty/themes"
+    "$CONFIG_HOME/foot"
 
 for f in \
     "$CONFIG_HOME/niri/config.kdl" \
@@ -219,7 +215,6 @@ for f in \
     "$CONFIG_HOME/mako/config" \
     "$CONFIG_HOME/foto/config.toml" \
     "$CONFIG_HOME/foot/foot.ini" \
-    "$CONFIG_HOME/alacritty/alacritty.toml" \
     "$CONFIG_HOME/gtk-3.0/settings.ini" \
     "$CONFIG_HOME/gtk-4.0/settings.ini"; do
     backup "$f"
@@ -249,7 +244,6 @@ cp -a "$SRC/niri/config.kdl" "$CONFIG_HOME/niri/config.kdl"
 cp -a "$SRC/mako/config" "$CONFIG_HOME/mako/config"
 cp -a "$SRC/foto/config.toml" "$CONFIG_HOME/foto/config.toml"
 cp -a "$SRC/foot/foot.ini" "$CONFIG_HOME/foot/foot.ini"
-cp -a "$SRC/alacritty/alacritty.toml" "$CONFIG_HOME/alacritty/alacritty.toml"
 
 theme_id="$(head -n 1 "$CONFIG_HOME/niri/rice/state/theme" 2>/dev/null || true)"
 [[ -n "$theme_id" && -f "$CONFIG_HOME/niri/rice/themes/$theme_id/meta" ]] || theme_id="$DEFAULT_THEME"
@@ -262,6 +256,14 @@ cp -f "$CONFIG_HOME/niri/rice/themes/$theme_id/niri.kdl" \
     "$CONFIG_HOME/niri/rice/current/theme.kdl"
 cp -f "$CONFIG_HOME/niri/rice/animations/$anim_id.kdl" \
     "$CONFIG_HOME/niri/rice/current/animation.kdl"
+
+# Install bundled theme wallpapers without overwriting user files.
+mkdir -p "$HOME/Pictures/Wallpapers"
+for wp_file in "$SRC"/wallpapers/*; do
+    [[ -f "$wp_file" ]] || continue
+    wp_dest="$HOME/Pictures/Wallpapers/$(basename "$wp_file")"
+    [[ -e "$wp_dest" ]] || cp -a "$wp_file" "$wp_dest"
+done
 
 "$BIN_DIR/rice" theme set "$theme_id" --no-wallpaper
 "$BIN_DIR/rice" animation set "$anim_id"

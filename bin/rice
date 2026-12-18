@@ -18,8 +18,7 @@ die() { printf 'rice: %s\n' "$*" >&2; exit 1; }
 ensure_dirs() {
     mkdir -p "$CURRENT_DIR" "$STATE_DIR" \
         "$CONFIG_HOME/waybar/rice" "$CONFIG_HOME/mako/rice" \
-        "$CONFIG_HOME/foto/rice" "$CONFIG_HOME/alacritty/themes" \
-        "$CONFIG_HOME/foot"
+        "$CONFIG_HOME/foto/rice" "$CONFIG_HOME/foot"
 }
 
 put_file() {
@@ -185,7 +184,6 @@ theme_set() {
     cat "$dir/waybar.css" > "$CONFIG_HOME/waybar/rice/colors.css"
     put_file "$dir/mako.conf" "$CONFIG_HOME/mako/rice/theme.conf"
     put_file "$dir/foto.rasi" "$CONFIG_HOME/foto/rice/current.rasi"
-    put_file "$dir/alacritty.toml" "$CONFIG_HOME/alacritty/themes/rice.toml"
     put_file "$dir/foot.ini" "$CONFIG_HOME/foot/rice.ini"
     state_write theme "$id"
 
@@ -370,7 +368,7 @@ Usage: rice <command>
   theme list                 List installed themes (id<TAB>name<TAB>tagline).
   theme set <id> [--no-wallpaper]
                              Apply a theme live (Niri, Waybar, Mako, Foto,
-                             Foot, Alacritty, GTK, Wally).
+                             Foot, GTK, Wally).
   theme next|prev            Cycle themes in order.
   animation current          Print the active animation id.
   animation list             List installed animations (id<TAB>name<TAB>tagline).
