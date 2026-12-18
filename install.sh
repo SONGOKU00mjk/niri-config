@@ -99,9 +99,9 @@ install_deps() {
             need gsettings glib2
             need cliphist cliphist
             need playerctl playerctl
-            if ((${#missing[@]})); then
-                run_root pacman -S --needed --noconfirm "${missing[@]}" || printf 'install.sh: some packages failed to install; continuing.\n' >&2
-            fi
+            for pkg in "${missing[@]}"; do
+                run_root pacman -S --needed --noconfirm "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
+            done
             ;;
         apt-get)
             need niri niri
@@ -119,7 +119,9 @@ install_deps() {
             need playerctl playerctl
             if ((${#missing[@]})); then
                 run_root apt-get update || true
-                run_root apt-get install -y "${missing[@]}" || printf 'install.sh: some packages failed to install; continuing.\n' >&2
+                for pkg in "${missing[@]}"; do
+                    run_root apt-get install -y "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
+                done
             fi
             ;;
         dnf)
@@ -136,9 +138,9 @@ install_deps() {
             need gsettings glib2
             need cliphist cliphist
             need playerctl playerctl
-            if ((${#missing[@]})); then
-                run_root dnf install -y "${missing[@]}" || printf 'install.sh: some packages failed to install; continuing.\n' >&2
-            fi
+            for pkg in "${missing[@]}"; do
+                run_root dnf install -y "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
+            done
             ;;
         zypper)
             need niri niri
@@ -154,9 +156,9 @@ install_deps() {
             need gsettings glib2-tools
             need cliphist cliphist
             need playerctl playerctl
-            if ((${#missing[@]})); then
-                run_root zypper --non-interactive install "${missing[@]}" || printf 'install.sh: some packages failed to install; continuing.\n' >&2
-            fi
+            for pkg in "${missing[@]}"; do
+                run_root zypper --non-interactive install "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
+            done
             ;;
     esac
 
