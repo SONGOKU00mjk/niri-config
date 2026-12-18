@@ -40,7 +40,7 @@ spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
 spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
 spawn-at-startup "mako"
 spawn-at-startup "waybar"
-spawn-at-startup "rice" "wallpaper-restore"
+spawn-at-startup "sh" "-c" "$HOME/.local/bin/rice wallpaper-restore"
 spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 
 prefer-no-csd
@@ -102,9 +102,6 @@ layer-rule {
 }
 layer-rule {
     match namespace="notifications"
-    background-effect {
-        blur true
-    }
     geometry-corner-radius 12
 }
 layer-rule {
@@ -121,13 +118,14 @@ binds {
     Mod+D hotkey-overlay-title="Clipboard History: Foto" { spawn-sh "clip=$(cliphist list | foto --dmenu) && [ -n \"$clip\" ] && printf '%s' \"$clip\" | cliphist decode | wl-copy"; }
     Mod+E hotkey-overlay-title="File Manager: Nautilus" { spawn "nautilus"; }
     Mod+B hotkey-overlay-title="Browser: Firefox" { spawn "firefox"; }
+    // Irori is optional: install with https://github.com/irori-app/irori
     Mod+G hotkey-overlay-title="Irori" { spawn "irori"; }
 
     // RICE live pickers and utilities
-    Mod+Shift+T hotkey-overlay-title="RICE Themes: Foto live picker" { spawn-sh "rice menu themes"; }
-    Mod+Shift+A hotkey-overlay-title="Niri Animations: Foto live picker" { spawn-sh "rice menu animations"; }
-    Mod+Shift+W hotkey-overlay-title="Wallpapers: Foto × wally" { spawn "foto" "wallpaper"; }
-    Mod+Shift+S hotkey-overlay-title="Screenshot Region" { spawn "screenshot-region"; }
+    Mod+Shift+T hotkey-overlay-title="RICE Themes: Foto live picker" { spawn-sh "$HOME/.local/bin/rice menu themes"; }
+    Mod+Shift+A hotkey-overlay-title="Niri Animations: Foto live picker" { spawn-sh "$HOME/.local/bin/rice menu animations"; }
+    Mod+Shift+W hotkey-overlay-title="Wallpapers: Foto x wally" { spawn "foto" "wallpaper"; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot Region" { spawn "$HOME/.local/bin/screenshot-region"; }
 
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 

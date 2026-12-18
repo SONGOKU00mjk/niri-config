@@ -6,6 +6,20 @@ Four coordinated themes restyle the compositor, bar, notifications, launcher, te
 
 Everything is plain files and tiny shell/Python helpers — no daemon, no framework, no background polling.
 
+## One-click install
+
+Copy and paste this in a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/install.sh | bash
+```
+
+The script detects your distro (`pacman`, `apt`, `dnf`, `zypper`), installs missing core dependencies, fetches `wally` and `foto` from their official release installers, backs up existing configs, and applies the default theme, animation and wallpaper. Add Irori (optional game launcher) with:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/install.sh | bash -s -- --with-irori
+```
+
 | Cappuccino | Mocha |
 | --- | --- |
 | ![Cappuccino](screenshots/cappuccino.jpg) | ![Mocha](screenshots/mocha.jpg) |
@@ -112,7 +126,7 @@ Application binds:
 | `Mod+A` | `foto` (launcher; `Mod+D` opens clipboard history) |
 | `Mod+E` | `nautilus` |
 | `Mod+B` | `firefox` |
-| `Mod+G` | `irori` |
+| `Mod+G` | `irori` (optional — install via [irori-app/irori](https://github.com/irori-app/irori) or `--with-irori`) |
 
 The familiar Niri binds (columns, workspaces 1–9, column width presets, overview `Mod+O`, fullscreen `Mod+Shift+F`, volume/media keys, screenshots with `Print`, `Super+Alt+L` swaylock, etc.) are kept. Terminals and Foto share the rounded, blurred window/layer rules.
 
@@ -120,7 +134,7 @@ At login, `rice wallpaper-restore` starts/reuses the Wally daemon and restores t
 
 ### Mako
 
-Base config `mako/config` sets layout/font/position and ends with `include=~/.config/mako/rice/theme.conf`, so theme palette, border, radius and urgency accents are live-reloaded via `makoctl reload`.
+Base config `mako/config` sets layout/font/position and ends with `include=~/.config/mako/rice/theme.conf`, so theme palette, border, radius and urgency accents are live-reloaded via `makoctl reload`. Notifications use solid, opaque theme colors and are intentionally not blurred.
 
 ### Foto
 
@@ -156,28 +170,53 @@ State is plain text under `~/.config/niri/rice/state/` (`theme`, `animation`, `w
 
 ## Install
 
-Requirements (names from Arch; adjust for your distro):
+### Requirements
 
-- `niri` (26.04 tested), `waybar` (0.16 tested), `mako`, `wally`, `foto`, `foot`
-- `slurp`, `grim`, `wl-clipboard`, `libnotify` (screenshot + wallpaper notifications)
-- `python3` (Waybar layout badge), `glib2`/`gsettings`
+The installer can install the core packages automatically when run on Arch, Debian/Ubuntu, Fedora or openSUSE. In short you need:
+
+- `niri` (26.04 tested), `waybar` (0.16 tested), `mako`, `foot`, `alacritty`, `foto`, `wally`
+- `slurp`, `grim`, `wl-clipboard`, `libnotify`, `cliphist`, `playerctl`
+- `python3` (Waybar layout badge), `glib2`/`gsettings` (`glib2` or `libglib2.0-bin`)
+- Optional: `irori` — a game launcher (not required by the desktop; install it from [irori-app/irori](https://github.com/irori-app/irori) or with `--with-irori`)
 - Optional GTK themes/icons used by the palettes: `adw-gtk3`, `Tokyonight-Dark`, `Catppuccin-SE`, `catppuccin-mocha-mauve-standard+default`
 - Optional fonts: `JetBrainsMono Nerd Font`, `ComicShannsMono Nerd Font`
 - Wallpapers in `~/Pictures/Wallpapers/` named `67.jpg`, `76.png`, `81.png`, `13.png` (edit `niri/rice/themes/*/meta` or use the wallpaper browser for alternatives)
 
+> `wally` and `foto` are installed through their official one-line installers from
+> [SONGOKU00mjk/WALLY](https://github.com/SONGOKU00mjk/WALLY) and
+> [SONGOKU00mjk/foto](https://github.com/SONGOKU00mjk/foto). `niri` itself depends
+> on your distro's availability (Arch has it in the main repos; other distros may
+> need a third-party repo or build). `irori` is never installed unless you pass
+> `--with-irori`, and it uses Irori's own official installer
+> (`https://packages.irori.app/install.sh`).
+
+### Run the installer
+
+One line, no clone needed:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/install.sh | bash
+```
+
+From a clone, with optional flags:
+
 ```bash
 git clone https://github.com/SONGOKU00mjk/niri-config.git
 cd niri-config
-./install.sh
+./install.sh                    # configs + auto-install missing dependencies
+./install.sh --no-deps          # configs only, skip dependency install
+./install.sh --with-irori       # also install Irori via its official installer
 ```
 
 The installer:
 
-1. Backs up replaced config files to `~/.config/niri-rice-backup-<timestamp>/`.
-2. Installs `rice`, `rice-menu`, `screenshot-region` to `~/.local/bin/` and the theme/animation libraries to `~/.config/niri/rice/`.
-3. Copies the Niri, Waybar, Mako, Foto, Foot and Alacritty configs.
-4. Seeds both Niri include fragments before any reload (safe for live reload), then applies the saved or default theme (`mocha`) and animation (`glide`).
-5. Applies the saved or theme-default wallpaper through Wally, reloads Mako, and cleanly restarts a running Waybar (its config shape changed).
+1. Installs missing core dependencies via your package manager, plus `wally`/`foto` via their official installers (skip with `--no-deps`).
+2. Optionally installs Irori with its official installer when `--with-irori` is given.
+3. Backs up replaced config files to `~/.config/niri-rice-backup-<timestamp>/`.
+4. Installs `rice`, `rice-menu`, `screenshot-region` to `~/.local/bin/` and the theme/animation libraries to `~/.config/niri/rice/`.
+5. Copies the Niri, Waybar, Mako, Foto, Foot and Alacritty configs.
+6. Seeds both Niri include fragments before any reload (safe for live reload), then applies the saved or default theme (`mocha`) and animation (`glide`).
+7. Applies the saved or theme-default wallpaper through Wally, reloads Mako, and cleanly restarts a running Waybar (its config shape changed).
 
 Overrides: `DEFAULT_THEME=mauve DEFAULT_ANIMATION=tv_crt ./install.sh`. Existing state is preserved on re-run; remove `~/.config/niri/rice/state/` to return to installer defaults.
 
@@ -200,7 +239,7 @@ Adjust these after cloning for your hardware:
 - `waybar/modules/right.jsonc` → `network.interface` (`enp10s0`) and `niri/language` formats (`EN` / `AR`)
 - `niri/rice/themes/*/meta` → wallpaper filenames and GTK/icon theme names
 
-The configuration assumes a Wayland session with `mako`, `waybar`, `wally`, and `rice` on `PATH` (the installer places `rice` in `~/.local/bin`; make sure it is on your `PATH`, e.g. `~/.local/bin/rice` in `niri/config.kdl` startup).
+The configuration assumes a Wayland session with `mako`, `waybar`, `wally`, `foto`, and `rice` (the Niri binds call `~/.local/bin/rice` and `~/.local/bin/screenshot-region` directly).
 
 ## File layout
 
@@ -251,8 +290,9 @@ Installed runtime locations:
 
 ## Credits & license
 
-- [Niri](https://github.com/YaLTeR/niri) — scrolling window manager
-- [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection) — animation presets (MIT, see `niri/rice/animations/LICENSE`)
-- Catppuccin, Tokyo Night, adw-gtk3 and the icon themes belong to their respective authors
-
-This repository is MIT licensed — see [`LICENSE`](LICENSE).
+- **This repository and its config/scripts:** MIT — see [`LICENSE`](LICENSE).
+- **Animation presets:** [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection), MIT (Justin Garza) — separate notice at [`niri/rice/animations/LICENSE`](niri/rice/animations/LICENSE).
+- **Niri:** [YaLTeR/niri](https://github.com/YaLTeR/niri) (GPL-3.0).
+- **Foto** and **Wally:** separate projects by SONGOKU00mjk, installed from their own repositories under their own licenses.
+- **Irori (optional):** [irori-app/irori](https://github.com/irori-app/irori), GPL-3.0-or-later; not bundled or required by this repo.
+- Catppuccin, Tokyo Night, adw-gtk3 and the icon themes belong to their respective authors.
