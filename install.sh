@@ -203,7 +203,7 @@ backup() {
 
 mkdir -p "$BIN_DIR" \
     "$CONFIG_HOME/niri/rice/current" "$CONFIG_HOME/niri/rice/state" \
-    "$CONFIG_HOME/waybar/rice" "$CONFIG_HOME/waybar/scripts" \
+    "$CONFIG_HOME/waybar/modules" "$CONFIG_HOME/waybar/rice" "$CONFIG_HOME/waybar/scripts" \
     "$CONFIG_HOME/mako/rice" "$CONFIG_HOME/foto/rice" \
     "$CONFIG_HOME/foot" "$CONFIG_HOME/alacritty/themes"
 
