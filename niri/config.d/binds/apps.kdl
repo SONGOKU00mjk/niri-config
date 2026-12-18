@@ -1,0 +1,12 @@
+// Applications
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    Mod+T hotkey-overlay-title="Open a Terminal: foot" { spawn "foot"; }
+    Mod+A hotkey-overlay-title="Run an Application: Foto" { spawn "foto"; }
+    Mod+D hotkey-overlay-title="Clipboard History: Foto" { spawn-sh "clip=$(cliphist list | foto --dmenu) && [ -n \"$clip\" ] && printf '%s' \"$clip\" | cliphist decode | wl-copy"; }
+    Mod+E hotkey-overlay-title="File Manager: Nautilus" { spawn "nautilus"; }
+    Mod+B hotkey-overlay-title="Browser: Firefox" { spawn "firefox"; }
+    // Irori is optional: install with https://github.com/irori-app/irori
+    Mod+G hotkey-overlay-title="Irori" { spawn "irori"; }
+}

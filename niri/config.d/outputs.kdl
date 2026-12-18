@@ -1,0 +1,5 @@
+// Machine-specific: adjust the output name and mode for your display.
+output "DP-1" {
+    mode "1920x1080@179.998"
+    variable-refresh-rate on-demand=true
+}

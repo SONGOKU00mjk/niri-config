@@ -1,0 +1,33 @@
+// Foto launcher: blur and rounded corners.
+layer-rule {
+    match namespace="foto"
+    background-effect {
+        blur true
+    }
+    geometry-corner-radius 20
+}
+
+// Waybar islands: blur, rounded corners and popup styling.
+layer-rule {
+    match namespace="waybar"
+    background-effect {
+        blur true
+    }
+    geometry-corner-radius 16
+    popups {
+        geometry-corner-radius 6
+        opacity 0.85
+    }
+}
+
+// Mako notifications: rounded corners, opaque and unblurred.
+layer-rule {
+    match namespace="notifications"
+    geometry-corner-radius 12
+}
+
+// Wally wallpaper sits behind everything.
+layer-rule {
+    match namespace="wally"
+    place-within-backdrop true
+}

@@ -1,0 +1,31 @@
+// Firefox Picture-in-Picture always floats.
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// Global rounded corners for normal windows (Steam games excluded).
+window-rule {
+    exclude app-id="steam_app_default"
+    exclude app-id=r#"^steam_app_\d+$"#
+    geometry-corner-radius 20
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+// Blur terminal backgrounds.
+window-rule {
+    match app-id="foot"
+    background-effect {
+        blur true
+    }
+}
+
+// Variable refresh rate for video players and games.
+window-rule {
+    match app-id="^mpv$"
+    match app-id=r#"^steam_app_faugus04b4b5fb$"#
+    match app-id="steam_app_default"
+    match app-id=r#"^.*\.exe$"#
+    variable-refresh-rate true
+}

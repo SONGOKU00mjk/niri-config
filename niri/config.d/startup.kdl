@@ -1,0 +1,7 @@
+// Startup programs
+spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
+spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
+spawn-at-startup "mako"
+spawn-at-startup "waybar"
+spawn-at-startup "sh" "-c" "$HOME/.local/bin/rice wallpaper-restore"
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"

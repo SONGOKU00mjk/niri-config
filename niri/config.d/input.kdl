@@ -1,0 +1,11 @@
+// Input devices
+input {
+    keyboard {
+        xkb {
+            layout "us,ara"
+            options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+        }
+        numlock
+    }
+    focus-follows-mouse max-scroll-amount="0%"
+}

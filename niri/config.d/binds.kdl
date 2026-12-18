@@ -1,0 +1,9 @@
+// Key bindings are grouped by purpose under binds/.
+include "binds/apps.kdl"
+include "binds/rice.kdl"
+include "binds/media.kdl"
+include "binds/focus.kdl"
+include "binds/move.kdl"
+include "binds/workspaces.kdl"
+include "binds/layout.kdl"
+include "binds/system.kdl"

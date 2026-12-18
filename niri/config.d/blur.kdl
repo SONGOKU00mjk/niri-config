@@ -1,0 +1,7 @@
+// Background blur quality (used by Foot, Foto and Waybar).
+blur {
+    passes 3
+    offset 3
+    noise 0.02
+    saturation 1.5
+}

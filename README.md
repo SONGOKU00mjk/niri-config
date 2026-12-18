@@ -116,12 +116,25 @@ Styling lives in `waybar/style.css` (imports `rice/colors.css` + `rice/modules.c
 
 ### Niri
 
-`niri/config.kdl` includes two generated fragments relative to the config directory:
+`niri/config.kdl` is a small entry point that includes the generated theme/animation fragments and modular config files under `config.d/`:
 
 ```kdl
 include "rice/current/theme.kdl"
 include "rice/current/animation.kdl"
+include "config.d/input.kdl"
+include "config.d/outputs.kdl"
+include "config.d/blur.kdl"
+include "config.d/general.kdl"
+include "config.d/startup.kdl"
+include "config.d/window-rules.kdl"
+include "config.d/layer-rules.kdl"
+include "config.d/binds.kdl"
+include "config.d/environment.kdl"
+include "config.d/cursor.kdl"
+include "config.d/debug.kdl"
 ```
+
+`config.d/` splits settings by concern: `input.kdl`, `outputs.kdl`, `blur.kdl`, `general.kdl`, `startup.kdl`, `window-rules.kdl`, `layer-rules.kdl`, `environment.kdl`, `cursor.kdl`, `debug.kdl`. `binds.kdl` includes the per-topic binding files under `config.d/binds/` (`apps`, `rice`, `media`, `focus`, `move`, `workspaces`, `layout`, `system`).
 
 `theme.kdl` owns the whole `layout` block because Niri replaces rather than merges duplicate `layout` blocks across includes; that guarantees the active window always gets its 3px accent-gradient border while inactive windows stay clean.
 
@@ -248,8 +261,8 @@ If Niri was already running when you first copied files, run `niri msg action lo
 
 Adjust these after cloning for your hardware:
 
-- `niri/config.kdl` → `output "DP-1" { mode "1920x1080@179.998" ... }`
-- `niri/config.kdl` → keyboard layouts (`us,ara`), `cursor.xcursor-theme` (`Bibata-Modern-Ice`)
+- `niri/config.d/outputs.kdl` → `output "DP-1" { mode "1920x1080@179.998" ... }`
+- `niri/config.d/input.kdl` → keyboard layouts (`us,ara`); `niri/config.d/cursor.kdl` → `xcursor-theme` (`Bibata-Modern-Ice`)
 - `waybar/modules/left.jsonc` → `temperature#cpu` / `temperature#gpu` (`hwmon-name`: `k10temp`, `amdgpu`)
 - `waybar/modules/right.jsonc` → `network.interface` (`enp10s0`) and `niri/language` formats (`EN` / `AR`)
 - `niri/rice/themes/*/meta` → wallpaper filenames and GTK/icon theme names
@@ -266,7 +279,20 @@ niri-config/
 │   ├── rice-menu            # Foto script-mode live preview picker
 │   └── screenshot-region
 ├── niri/
-│   ├── config.kdl           # includes rice/current/{theme,animation}.kdl
+│   ├── config.kdl           # entry point; includes rice/current/* and config.d/*
+│   ├── config.d/
+│   │   ├── input.kdl        # keyboard, focus-follows-mouse
+│   │   ├── outputs.kdl      # display mode + VRR
+│   │   ├── blur.kdl         # blur quality
+│   │   ├── general.kdl      # prefer-no-csd, screenshot path
+│   │   ├── startup.kdl      # mako, waybar, clipboard, wallpaper restore
+│   │   ├── window-rules.kdl # PiP, rounded corners, Foot blur, VRR
+│   │   ├── layer-rules.kdl  # Foto, Waybar, Mako, Wally
+│   │   ├── environment.kdl  # Wayland app env vars
+│   │   ├── cursor.kdl       # cursor theme + size
+│   │   ├── debug.kdl        # VRR cursor debug flag
+│   │   ├── binds.kdl        # includes binds/*.kdl
+│   │   └── binds/           # apps, rice, media, focus, move, workspaces, layout, system
 │   └── rice/
 │       ├── themes/          # cappuccino, mocha, mauve, tokyo-night (+ index.tsv)
 │       └── animations/      # 19 community animations + default.kdl, meta.tsv, MIT LICENSE
@@ -289,6 +315,8 @@ Installed runtime locations:
 ~/.local/bin/{rice,rice-menu,screenshot-region}
 ~/.config/niri/rice/{themes,animations,current,state}/
 ~/.config/niri/config.kdl
+~/.config/niri/config.d/{input,outputs,blur,general,startup,window-rules,layer-rules,binds,environment,cursor,debug}.kdl
+~/.config/niri/config.d/binds/{apps,rice,media,focus,move,workspaces,layout,system}.kdl
 ~/.config/waybar/{config.jsonc,style.css,modules/*.jsonc,rice/*.css,scripts/{niri-layout.py,toggle_network.sh}}
 ~/.config/mako/{config,rice/theme.conf}
 ~/.config/foto/{config.toml,rice/current.rasi}
@@ -300,7 +328,7 @@ Installed runtime locations:
 - **Foto .rasi timing:** Foto loads its `.rasi` once at launch. `rice theme set` writes the new `current.rasi` immediately; the next Foto window uses it. (The picker itself previews colors by applying the theme live to Niri/Waybar/Mako/terminal/wallpaper.)
 - **Waybar reload:** `rice theme set` never sends `SIGUSR2`; it rewrites `colors.css` in place and relies on `reload_style_on_change`, preserving tray/SNI registrations. Only `install.sh` restarts Waybar because the module layout changes.
 - **Wally:** switching themes uses `wally set -m fill --transition fade --duration 350`; if no daemon is reachable, `rice` starts one detached.
-- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, then remove `~/.local/bin/{rice,rice-menu,screenshot-region}`, `~/.config/niri/rice/`, `~/.config/waybar/rice/`, `~/.config/waybar/scripts/{niri-layout.py,toggle_network.sh}`, `~/.config/mako/rice/`, and `~/.config/foto/rice/`, and `~/.config/foot/rice.ini`. `niri msg action load-config-file` reloads the restored Niri config.
+- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, then remove `~/.local/bin/{rice,rice-menu,screenshot-region}`, `~/.config/niri/rice/`, `~/.config/niri/config.d/`, `~/.config/waybar/rice/`, `~/.config/waybar/scripts/{niri-layout.py,toggle_network.sh}`, `~/.config/mako/rice/`, and `~/.config/foto/rice/`, and `~/.config/foot/rice.ini`. `niri msg action load-config-file` reloads the restored Niri config.
 
 ## Credits & license
 

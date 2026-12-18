@@ -207,6 +207,7 @@ mkdir -p "$BIN_DIR" \
 
 for f in \
     "$CONFIG_HOME/niri/config.kdl" \
+    "$CONFIG_HOME/niri/config.d" \
     "$CONFIG_HOME/waybar/config.jsonc" \
     "$CONFIG_HOME/waybar/style.css" \
     "$CONFIG_HOME/waybar/modules/left.jsonc" \
@@ -241,6 +242,8 @@ install -m 0755 "$SRC/waybar/scripts/niri-layout.py" "$CONFIG_HOME/waybar/script
 install -m 0755 "$SRC/waybar/scripts/toggle_network.sh" "$CONFIG_HOME/waybar/scripts/toggle_network.sh"
 
 cp -a "$SRC/niri/config.kdl" "$CONFIG_HOME/niri/config.kdl"
+rm -rf "$CONFIG_HOME/niri/config.d"
+cp -a "$SRC/niri/config.d" "$CONFIG_HOME/niri/config.d"
 cp -a "$SRC/mako/config" "$CONFIG_HOME/mako/config"
 cp -a "$SRC/foto/config.toml" "$CONFIG_HOME/foto/config.toml"
 cp -a "$SRC/foot/foot.ini" "$CONFIG_HOME/foot/foot.ini"
