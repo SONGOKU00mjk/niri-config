@@ -25,13 +25,12 @@ EOF
     esac
 done
 
-# Locate the repository. A local clone is used in place, so edits in the clone
-# are live immediately. When piped through curl, keep a persistent copy under
-# ~/.local/share so the config symlinks have a stable source to point at.
+# Locate the repository. A local clone is used as the source for this run;
+# when piped through curl, extract a temporary archive. Either way the configs
+# are copied into ~/.config, so the installed setup is self-contained.
 SRC_ARG="$(set +u; printf '%s' "${BASH_SOURCE[0]:-}")"
 [[ -n "$SRC_ARG" ]] || SRC_ARG="$0"
 SRC_DIR="$(cd -- "$(dirname -- "$SRC_ARG")" 2>/dev/null && pwd || true)"
-INSTALL_DIR="${NIRI_CONFIG_DIR:-$HOME/.local/share/niri-config}"
 if [[ -n "$SRC_DIR" && -f "$SRC_DIR/niri/config.kdl" ]]; then
     SRC="$SRC_DIR"
 else
@@ -46,25 +45,7 @@ else
     printf 'Downloading niri-config...\n'
     curl -fsSL https://github.com/SONGOKU00mjk/niri-config/archive/refs/heads/main.tar.gz \
         | tar -xz -C "$TMP_DIR"
-    # Keep runtime state when refreshing the persistent source copy.
-    if [[ -d "$INSTALL_DIR/niri/rice" ]]; then
-        for d in state current; do
-            [[ -d "$INSTALL_DIR/niri/rice/$d" ]] || continue
-            mkdir -p "$TMP_DIR/niri-config-main/niri/rice"
-            rm -rf "$TMP_DIR/niri-config-main/niri/rice/$d"
-            cp -a "$INSTALL_DIR/niri/rice/$d" "$TMP_DIR/niri-config-main/niri/rice/$d"
-        done
-    fi
-    for f in mpv/memo-history.jsonl mpv/ytsub_cache_dir mpv/subtitles; do
-        [[ -e "$INSTALL_DIR/$f" ]] || continue
-        mkdir -p "$TMP_DIR/niri-config-main/$(dirname -- "$f")"
-        rm -rf "$TMP_DIR/niri-config-main/$f"
-        cp -a "$INSTALL_DIR/$f" "$TMP_DIR/niri-config-main/$f"
-    done
-    rm -rf "$INSTALL_DIR"
-    mkdir -p "$(dirname -- "$INSTALL_DIR")"
-    mv "$TMP_DIR/niri-config-main" "$INSTALL_DIR"
-    SRC="$INSTALL_DIR"
+    SRC="$TMP_DIR/niri-config-main"
 fi
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -311,18 +292,20 @@ fi
 
 # ---------------------------------------------------------------------------
 # Backup and install configs
-# The repo IS the live config: symlink each config dir and binary instead of
-# copying, so there is a single source of truth and no manual syncing.
+# The repository is the source; install real files into ~/.config so the
+# desktop does not depend on the checkout (or an external drive) existing.
 # ---------------------------------------------------------------------------
 backup() {
     local src="$1" rel
     [[ -e "$src" || -L "$src" ]] || return 0
     rel="${src#"$HOME"/}"
     mkdir -p "$BACKUP/$(dirname "$rel")"
-    cp -a "$src" "$BACKUP/$rel"
+    # -L snapshots the contents of existing symlink installs instead of
+    # recording a symlink that points back into this checkout.
+    cp -aL "$src" "$BACKUP/$rel"
 }
 
-# Runtime state the user already picked survives the switch to symlinks.
+# Runtime state the user already picked survives the switch to real files.
 prev_theme="$(head -n 1 "$CONFIG_HOME/niri/rice/state/theme" 2>/dev/null || true)"
 prev_anim="$(head -n 1 "$CONFIG_HOME/niri/rice/state/animation" 2>/dev/null || true)"
 prev_wallpaper="$(head -n 1 "$CONFIG_HOME/niri/rice/state/wallpaper" 2>/dev/null || true)"
@@ -335,28 +318,44 @@ for f in "$CONFIG_HOME/gtk-4.0/gtk.css" "$CONFIG_HOME/gtk-4.0/gtk-dark.css" "$CO
 done
 
 mkdir -p "$BIN_DIR" "$CONFIG_HOME"
-link_path() {
+install_path() {
     local src="$1" dst="$2"
     [[ -e "$src" ]] || { printf 'install.sh: missing %s\n' "$src" >&2; exit 1; }
     backup "$dst"
+    mkdir -p "$(dirname "$dst")"
     rm -rf "$dst"
-    ln -s "$src" "$dst"
-    printf '  linked %s -> %s\n' "$dst" "$src"
+    cp -a "$src" "$dst"
+    printf '  installed %s\n' "$dst"
 }
 
-link_path "$SRC/niri"      "$CONFIG_HOME/niri"
-link_path "$SRC/waybar"    "$CONFIG_HOME/waybar"
-link_path "$SRC/mako"      "$CONFIG_HOME/mako"
-link_path "$SRC/foto"      "$CONFIG_HOME/foto"
-link_path "$SRC/foot"      "$CONFIG_HOME/foot"
-link_path "$SRC/mpv"       "$CONFIG_HOME/mpv"
-link_path "$SRC/nvim"      "$CONFIG_HOME/nvim"
-link_path "$SRC/bin/rice"       "$BIN_DIR/rice"
-link_path "$SRC/bin/rice-menu"  "$BIN_DIR/rice-menu"
+# Restore live state that must not be overwritten by a source refresh.
+restore_runtime() {
+    local dst="$1" rel
+    rel="${dst#"$HOME"/}"
+    [[ -e "$BACKUP/$rel" || -L "$BACKUP/$rel" ]] || return 0
+    rm -rf "$dst"
+    mkdir -p "$(dirname "$dst")"
+    cp -aL "$BACKUP/$rel" "$dst"
+}
+
+install_path "$SRC/niri"      "$CONFIG_HOME/niri"
+install_path "$SRC/waybar"    "$CONFIG_HOME/waybar"
+install_path "$SRC/mako"      "$CONFIG_HOME/mako"
+install_path "$SRC/foto"      "$CONFIG_HOME/foto"
+install_path "$SRC/foot"      "$CONFIG_HOME/foot"
+install_path "$SRC/mpv"       "$CONFIG_HOME/mpv"
+install_path "$SRC/nvim"      "$CONFIG_HOME/nvim"
+install_path "$SRC/bin/rice"       "$BIN_DIR/rice"
+install_path "$SRC/bin/rice-menu"  "$BIN_DIR/rice-menu"
 # Screenshots now use Niri's built-in tool; drop the old helper on upgrades.
 rm -f "$BIN_DIR/screenshot-region"
 
-mkdir -p "$SRC/niri/rice/current" "$SRC/niri/rice/state"
+restore_runtime "$CONFIG_HOME/niri/rice/state"
+restore_runtime "$CONFIG_HOME/mpv/memo-history.jsonl"
+restore_runtime "$CONFIG_HOME/mpv/ytsub_cache_dir"
+restore_runtime "$CONFIG_HOME/mpv/subtitles"
+
+mkdir -p "$CONFIG_HOME/niri/rice/current" "$CONFIG_HOME/niri/rice/state"
 
 theme_exists() {
     [[ -n "$1" && -f "$SRC/niri/rice/themes/$1/palette" ]] || return 1
@@ -404,7 +403,7 @@ if pgrep -x mako >/dev/null 2>&1; then
     makoctl reload >/dev/null 2>&1 || true
 fi
 
-printf '\nNiri RICE installed (symlinked to %s).\n' "$SRC"
+printf '\nNiri RICE installed from %s.\n' "$SRC"
 printf '  theme:     %s\n' "$theme_id"
 printf '  animation: %s\n' "$anim_id"
 printf '  backup:    %s\n' "$BACKUP"

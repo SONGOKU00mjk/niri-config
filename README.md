@@ -199,7 +199,7 @@ Base config `mako/config` sets layout/font/position and ends with `include=~/.co
 
 ### mpv
 
-The full `~/.config/mpv/` setup is tracked under [`mpv/`](mpv/) and symlinked by the installer:
+The full `~/.config/mpv/` setup is tracked under [`mpv/`](mpv/) and copied there by the installer:
 
 - `mpv.conf` / `profiles.conf` — smooth VRR fullscreen playback (`video-sync=audio`, `interpolation=no`, `vo=gpu-next`, Vulkan, `hwdec=auto`) with anime shader profiles, debanding, subtitle styling and the `[vrr-fullscreen]` companion profile used by Niri's `^mpv-vrr$` window rule.
 - `input.conf` — custom keybinds wired to uosc and the bundled scripts.
@@ -210,7 +210,7 @@ The full `~/.config/mpv/` setup is tracked under [`mpv/`](mpv/) and symlinked by
 
 ### Neovim
 
-The LazyVim-based `~/.config/nvim/` setup is tracked under [`nvim/`](nvim/) and symlinked by the installer:
+The LazyVim-based `~/.config/nvim/` setup is tracked under [`nvim/`](nvim/) and copied there by the installer:
 
 - `init.lua` + `lua/config/{lazy,options,keymaps,autocmds}.lua` — LazyVim bootstrap and personal overrides.
 - `lua/plugins/catppuccin.lua` — Catppuccin Mocha (mauve accent) colorscheme for LazyVim.
@@ -281,14 +281,14 @@ The installer:
 1. Installs missing core dependencies via your package manager, plus `wally`/`foto` via their official installers (skip with `--no-deps`).
 2. Optionally installs Irori with its official installer when `--with-irori` is given.
 3. Backs up replaced config files to `~/.config/niri-rice-backup-<timestamp>/`.
-4. Symlinks the repo's `niri/`, `waybar/`, `mako/`, `foto/`, `foot/`, `mpv/` and `nvim/` directories into `~/.config/`, and `bin/{rice,rice-menu}` into `~/.local/bin/`. There are no copies: the repo **is** the live config, so editing a file in the checkout takes effect on the next reload and `git status` shows real changes.
+4. Copies the repo's `niri/`, `waybar/`, `mako/`, `foto/`, `foot/`, `mpv/` and `nvim/` directories into `~/.config/`, and `bin/{rice,rice-menu}` into `~/.local/bin/`. The installed files are real files, so the desktop does not depend on the checkout or an external drive. After editing the repo, re-run `./install.sh --no-deps` to copy the changes.
 5. Copies the bundled wallpapers to `~/Pictures/Wallpapers/` (without overwriting existing files).
-6. Renders the saved or default theme (`mocha`) palette through the templates and symlinks the animation (`glide`) before any reload (safe for live reload).
+6. Renders the saved or default theme (`mocha`) palette through the templates and links the animation (`glide`) inside `~/.config/niri/rice/current/` before any reload (safe for live reload).
 7. Applies the saved or theme-default wallpaper through Wally, reloads Mako, and cleanly restarts a running Waybar (its config shape changed).
 
 Overrides: `DEFAULT_THEME=mauve DEFAULT_ANIMATION=tv_crt ./install.sh`. Existing state is preserved on re-run; remove `~/.config/niri/rice/state/` to return to installer defaults.
 
-When run from a local clone, the symlinks point straight at that clone. When piped through `curl`, the script keeps a persistent checkout at `~/.local/share/niri-config` (override with `NIRI_CONFIG_DIR=...`) and symlinks to it, so updates and live edits still have a stable source. Runtime state and generated files (`niri/rice/{current,state}/`, `waybar/rice/colors.css`, `mako/rice/`, `foto/rice/`, `foot/rice.ini`, `mpv/memo-history.jsonl`, `mpv/ytsub_cache_dir/`, `mpv/subtitles/`) are gitignored. The curl installer preserves the Niri rice state plus mpv history/cache when refreshing `~/.local/share/niri-config`.
+A local clone is only the source for that install run; piped installs extract the release to a temporary directory and clean it up afterwards. Nothing under `/mnt`, the checkout or `~/.local/share/niri-config` is required after installation. Runtime state and generated files live under `~/.config` (`niri/rice/{current,state}/`, `waybar/rice/colors.css`, `mako/rice/`, `foto/rice/`, `foot/rice.ini`, `mpv/memo-history.jsonl`, `mpv/ytsub_cache_dir/`, `mpv/subtitles/`) and are preserved across reinstalls. The repo's `.gitignore` still lists those paths so a development checkout stays clean.
 
 After installation, verify:
 
@@ -297,7 +297,7 @@ niri validate -c ~/.config/niri/config.kdl
 rice status
 ```
 
-If Niri was already running when you first installed the symlinks, the installer reloads it; you can also run `niri msg action load-config-file` manually. The startup `rice wallpaper-restore` and `waybar` entries take effect at next login (the installer starts/restarts them for the current session).
+If Niri was already running when you installed the copied configs, the installer reloads it; you can also run `niri msg action load-config-file` manually. The startup `rice wallpaper-restore` and `waybar` entries take effect at next login (the installer starts/restarts them for the current session).
 
 ### Machine-specific settings
 
@@ -367,28 +367,28 @@ niri-config/
 └── screenshots/
 ```
 
-Installed layout (all symlinks into the checkout):
+Installed layout (real files copied from the checkout):
 
 ```
-~/.local/bin/{rice,rice-menu}          -> <checkout>/bin/{rice,rice-menu}
-~/.config/niri                         -> <checkout>/niri
-~/.config/waybar                       -> <checkout>/waybar
-~/.config/mako                         -> <checkout>/mako
-~/.config/foto                         -> <checkout>/foto
-~/.config/foot                         -> <checkout>/foot
-~/.config/mpv                          -> <checkout>/mpv
-~/.config/nvim                         -> <checkout>/nvim
+~/.local/bin/{rice,rice-menu}          copies of <checkout>/bin/{rice,rice-menu}
+~/.config/niri                         copy of <checkout>/niri
+~/.config/waybar                       copy of <checkout>/waybar
+~/.config/mako                         copy of <checkout>/mako
+~/.config/foto                         copy of <checkout>/foto
+~/.config/foot                         copy of <checkout>/foot
+~/.config/mpv                          copy of <checkout>/mpv
+~/.config/nvim                         copy of <checkout>/nvim
 ```
 
-Runtime files inside the checkout (gitignored):
+Runtime files inside ~/.config (preserved across reinstalls):
 
 ```
-niri/rice/current/theme.kdl                   -> rendered from active theme palette + templates/niri.kdl
-niri/rice/current/animation.kdl               -> symlink to active animation
-niri/rice/state/{theme,animation,wallpaper}   -> saved selections
-waybar/rice/colors.css                        -> rendered from templates/waybar.css (written in place)
-mako/rice/theme.conf, foto/rice/current.rasi, foot/rice.ini -> rendered theme files
-mpv/memo-history.jsonl, mpv/ytsub_cache_dir/, mpv/subtitles/ -> mpv runtime history/cache
+~/.config/niri/rice/current/theme.kdl          rendered from active theme palette + templates/niri.kdl
+~/.config/niri/rice/current/animation.kdl      symlink to active animation
+~/.config/niri/rice/state/{theme,animation,wallpaper} -> saved selections
+~/.config/waybar/rice/colors.css               rendered from templates/waybar.css (written in place)
+~/.config/mako/rice/theme.conf, ~/.config/foto/rice/current.rasi, ~/.config/foot/rice.ini -> rendered theme files
+~/.config/mpv/{memo-history.jsonl,ytsub_cache_dir,subtitles} -> mpv runtime history/cache
 ```
 
 ## Notes & uninstall
@@ -396,7 +396,7 @@ mpv/memo-history.jsonl, mpv/ytsub_cache_dir/, mpv/subtitles/ -> mpv runtime hist
 - **Foto .rasi timing:** Foto loads its `.rasi` once at launch. `rice theme set` writes the new `current.rasi` immediately; the next Foto window uses it. (The picker itself previews colors by applying the theme live to Niri/Waybar/Mako/terminal/wallpaper.)
 - **Waybar reload:** `rice theme set` never sends `SIGUSR2`; it rewrites `colors.css` in place and relies on `reload_style_on_change`, preserving tray/SNI registrations. Only `install.sh` restarts Waybar because the module layout changes.
 - **Wally:** switching themes uses `wally set -m fill --transition fade --duration 350`; if no daemon is reachable, `rice` starts one detached.
-- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, remove the symlinks in `~/.config/{niri,waybar,mako,foto,foot,mpv,nvim}` and `~/.local/bin/{rice,rice-menu}`, and delete `~/.local/share/niri-config` if you used the curl installer. `niri msg action load-config-file` reloads the restored Niri config.
+- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, remove the copied configs in `~/.config/{niri,waybar,mako,foto,foot,mpv,nvim}` and `~/.local/bin/{rice,rice-menu}`, then reload with `niri msg action load-config-file`.
 
 ## Credits & license
 
