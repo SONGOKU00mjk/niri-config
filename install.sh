@@ -25,11 +25,13 @@ EOF
     esac
 done
 
-# Locate the repository. When piped through curl there is no local checkout,
-# so download the current main archive into a temporary directory.
+# Locate the repository. A local clone is used in place, so edits in the clone
+# are live immediately. When piped through curl, keep a persistent copy under
+# ~/.local/share so the config symlinks have a stable source to point at.
 SRC_ARG="$(set +u; printf '%s' "${BASH_SOURCE[0]:-}")"
 [[ -n "$SRC_ARG" ]] || SRC_ARG="$0"
 SRC_DIR="$(cd -- "$(dirname -- "$SRC_ARG")" 2>/dev/null && pwd || true)"
+INSTALL_DIR="${NIRI_CONFIG_DIR:-$HOME/.local/share/niri-config}"
 if [[ -n "$SRC_DIR" && -f "$SRC_DIR/niri/config.kdl" ]]; then
     SRC="$SRC_DIR"
 else
@@ -44,7 +46,18 @@ else
     printf 'Downloading niri-config...\n'
     curl -fsSL https://github.com/SONGOKU00mjk/niri-config/archive/refs/heads/main.tar.gz \
         | tar -xz -C "$TMP_DIR"
-    SRC="$TMP_DIR/niri-config-main"
+    # Keep runtime state when refreshing the persistent source copy.
+    if [[ -d "$INSTALL_DIR/niri/rice" ]]; then
+        for d in state current; do
+            [[ -d "$INSTALL_DIR/niri/rice/$d" ]] || continue
+            mkdir -p "$TMP_DIR/niri-config-main/niri/rice"
+            cp -a "$INSTALL_DIR/niri/rice/$d" "$TMP_DIR/niri-config-main/niri/rice/$d"
+        done
+    fi
+    rm -rf "$INSTALL_DIR"
+    mkdir -p "$(dirname -- "$INSTALL_DIR")"
+    mv "$TMP_DIR/niri-config-main" "$INSTALL_DIR"
+    SRC="$INSTALL_DIR"
 fi
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -279,6 +292,8 @@ fi
 
 # ---------------------------------------------------------------------------
 # Backup and install configs
+# The repo IS the live config: symlink each config dir and binary instead of
+# copying, so there is a single source of truth and no manual syncing.
 # ---------------------------------------------------------------------------
 backup() {
     local src="$1" rel
@@ -288,67 +303,46 @@ backup() {
     cp -a "$src" "$BACKUP/$rel"
 }
 
-mkdir -p "$BIN_DIR" \
-    "$CONFIG_HOME/niri/rice/current" "$CONFIG_HOME/niri/rice/state" \
-    "$CONFIG_HOME/waybar/modules" "$CONFIG_HOME/waybar/rice" "$CONFIG_HOME/waybar/scripts" \
-    "$CONFIG_HOME/mako/rice" "$CONFIG_HOME/foto/rice" \
-    "$CONFIG_HOME/foot"
+# Runtime state the user already picked survives the switch to symlinks.
+prev_theme="$(head -n 1 "$CONFIG_HOME/niri/rice/state/theme" 2>/dev/null || true)"
+prev_anim="$(head -n 1 "$CONFIG_HOME/niri/rice/state/animation" 2>/dev/null || true)"
+prev_wallpaper="$(head -n 1 "$CONFIG_HOME/niri/rice/state/wallpaper" 2>/dev/null || true)"
 
-for f in \
-    "$CONFIG_HOME/niri/config.kdl" \
-    "$CONFIG_HOME/niri/config.d" \
-    "$CONFIG_HOME/waybar/config.jsonc" \
-    "$CONFIG_HOME/waybar/style.css" \
-    "$CONFIG_HOME/waybar/modules/left.jsonc" \
-    "$CONFIG_HOME/waybar/modules/center.jsonc" \
-    "$CONFIG_HOME/waybar/modules/right.jsonc" \
-    "$CONFIG_HOME/mako/config" \
-    "$CONFIG_HOME/foto/config.toml" \
-    "$CONFIG_HOME/foot/foot.ini" \
-    "$CONFIG_HOME/gtk-3.0/settings.ini" \
-    "$CONFIG_HOME/gtk-4.0/settings.ini"; do
+for f in "$CONFIG_HOME/gtk-3.0/settings.ini" "$CONFIG_HOME/gtk-4.0/settings.ini"; do
     backup "$f"
 done
 for f in "$CONFIG_HOME/gtk-4.0/gtk.css" "$CONFIG_HOME/gtk-4.0/gtk-dark.css" "$CONFIG_HOME/gtk-4.0/assets"; do
     [[ -L "$f" ]] && backup "$f"
 done
 
-install -m 0755 "$SRC/bin/rice" "$BIN_DIR/rice"
-install -m 0755 "$SRC/bin/rice-menu" "$BIN_DIR/rice-menu"
+mkdir -p "$BIN_DIR" "$CONFIG_HOME"
+link_path() {
+    local src="$1" dst="$2"
+    [[ -e "$src" ]] || { printf 'install.sh: missing %s\n' "$src" >&2; exit 1; }
+    backup "$dst"
+    rm -rf "$dst"
+    ln -s "$src" "$dst"
+    printf '  linked %s -> %s\n' "$dst" "$src"
+}
+
+link_path "$SRC/niri"      "$CONFIG_HOME/niri"
+link_path "$SRC/waybar"    "$CONFIG_HOME/waybar"
+link_path "$SRC/mako"      "$CONFIG_HOME/mako"
+link_path "$SRC/foto"      "$CONFIG_HOME/foto"
+link_path "$SRC/foot"      "$CONFIG_HOME/foot"
+link_path "$SRC/bin/rice"       "$BIN_DIR/rice"
+link_path "$SRC/bin/rice-menu"  "$BIN_DIR/rice-menu"
 # Screenshots now use Niri's built-in tool; drop the old helper on upgrades.
 rm -f "$BIN_DIR/screenshot-region"
 
-rm -rf "$CONFIG_HOME/niri/rice/themes" "$CONFIG_HOME/niri/rice/animations"
-cp -a "$SRC/niri/rice/themes" "$CONFIG_HOME/niri/rice/themes"
-cp -a "$SRC/niri/rice/animations" "$CONFIG_HOME/niri/rice/animations"
+mkdir -p "$SRC/niri/rice/current" "$SRC/niri/rice/state"
 
-cp -a "$SRC/waybar/config.jsonc" "$CONFIG_HOME/waybar/config.jsonc"
-cp -a "$SRC/waybar/style.css" "$CONFIG_HOME/waybar/style.css"
-cp -a "$SRC/waybar/modules/left.jsonc" "$CONFIG_HOME/waybar/modules/left.jsonc"
-cp -a "$SRC/waybar/modules/center.jsonc" "$CONFIG_HOME/waybar/modules/center.jsonc"
-cp -a "$SRC/waybar/modules/right.jsonc" "$CONFIG_HOME/waybar/modules/right.jsonc"
-cp -a "$SRC/waybar/rice/modules.css" "$CONFIG_HOME/waybar/rice/modules.css"
-install -m 0755 "$SRC/waybar/scripts/niri-layout.py" "$CONFIG_HOME/waybar/scripts/niri-layout.py"
-install -m 0755 "$SRC/waybar/scripts/toggle_network.sh" "$CONFIG_HOME/waybar/scripts/toggle_network.sh"
-
-cp -a "$SRC/niri/config.kdl" "$CONFIG_HOME/niri/config.kdl"
-rm -rf "$CONFIG_HOME/niri/config.d"
-cp -a "$SRC/niri/config.d" "$CONFIG_HOME/niri/config.d"
-cp -a "$SRC/mako/config" "$CONFIG_HOME/mako/config"
-cp -a "$SRC/foto/config.toml" "$CONFIG_HOME/foto/config.toml"
-cp -a "$SRC/foot/foot.ini" "$CONFIG_HOME/foot/foot.ini"
-
-theme_id="$(head -n 1 "$CONFIG_HOME/niri/rice/state/theme" 2>/dev/null || true)"
-[[ -n "$theme_id" && -f "$CONFIG_HOME/niri/rice/themes/$theme_id/meta" ]] || theme_id="$DEFAULT_THEME"
-[[ -f "$CONFIG_HOME/niri/rice/themes/$theme_id/meta" ]] || theme_id="mocha"
-anim_id="$(head -n 1 "$CONFIG_HOME/niri/rice/state/animation" 2>/dev/null || true)"
-[[ -n "$anim_id" && -f "$CONFIG_HOME/niri/rice/animations/$anim_id.kdl" ]] || anim_id="$DEFAULT_ANIMATION"
-[[ -f "$CONFIG_HOME/niri/rice/animations/$anim_id.kdl" ]] || anim_id="default"
-
-cp -f "$CONFIG_HOME/niri/rice/themes/$theme_id/niri.kdl" \
-    "$CONFIG_HOME/niri/rice/current/theme.kdl"
-cp -f "$CONFIG_HOME/niri/rice/animations/$anim_id.kdl" \
-    "$CONFIG_HOME/niri/rice/current/animation.kdl"
+theme_id="$prev_theme"
+[[ -n "$theme_id" && -f "$SRC/niri/rice/themes/$theme_id/meta" ]] || theme_id="$DEFAULT_THEME"
+[[ -f "$SRC/niri/rice/themes/$theme_id/meta" ]] || theme_id="mocha"
+anim_id="$prev_anim"
+[[ -n "$anim_id" && -f "$SRC/niri/rice/animations/$anim_id.kdl" ]] || anim_id="$DEFAULT_ANIMATION"
+[[ -f "$SRC/niri/rice/animations/$anim_id.kdl" ]] || anim_id="default"
 
 # Install bundled theme wallpapers without overwriting user files.
 mkdir -p "$HOME/Pictures/Wallpapers"
@@ -361,9 +355,9 @@ done
 "$BIN_DIR/rice" theme set "$theme_id" --no-wallpaper
 "$BIN_DIR/rice" animation set "$anim_id"
 
-wp="$(head -n 1 "$CONFIG_HOME/niri/rice/state/wallpaper" 2>/dev/null || true)"
+wp="$prev_wallpaper"
 if [[ -z "$wp" || ! -f "$wp" ]]; then
-    wp="$(sed -n 's/^wallpaper=//p' "$CONFIG_HOME/niri/rice/themes/$theme_id/meta" | head -n 1)"
+    wp="$(sed -n 's/^wallpaper=//p' "$SRC/niri/rice/themes/$theme_id/meta" | head -n 1)"
     case "$wp" in
         "~/"*) wp="$HOME/${wp#\~/}" ;;
         /*) ;;
@@ -383,7 +377,7 @@ if pgrep -x mako >/dev/null 2>&1; then
     makoctl reload >/dev/null 2>&1 || true
 fi
 
-printf '\nNiri RICE installed.\n'
+printf '\nNiri RICE installed (symlinked to %s).\n' "$SRC"
 printf '  theme:     %s\n' "$theme_id"
 printf '  animation: %s\n' "$anim_id"
 printf '  backup:    %s\n' "$BACKUP"

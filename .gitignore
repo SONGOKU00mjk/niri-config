@@ -4,4 +4,8 @@
 .DS_Store
 niri/rice/current/
 niri/rice/state/
+waybar/rice/colors.css
+mako/rice/
+foto/rice/
+foot/rice.ini
 __pycache__/

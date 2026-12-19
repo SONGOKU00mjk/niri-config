@@ -21,11 +21,10 @@ ensure_dirs() {
         "$CONFIG_HOME/foto/rice" "$CONFIG_HOME/foot"
 }
 
-put_file() {
-    local src="$1" dst="$2" tmp
-    tmp="$(dirname "$dst")/.$(basename "$dst").tmp.$$"
-    cp -f "$src" "$tmp"
-    mv -f "$tmp" "$dst"
+link_file() {
+    local src="$1" dst="$2"
+    mkdir -p "$(dirname "$dst")"
+    ln -sfn "$src" "$dst"
 }
 
 state_read() {
@@ -178,13 +177,15 @@ theme_set() {
     [[ -f "$dir/meta" ]] || die "unknown theme: $id"
     ensure_dirs
 
-    put_file "$dir/niri.kdl" "$CURRENT_DIR/theme.kdl"
+    link_file "$dir/niri.kdl" "$CURRENT_DIR/theme.kdl"
     # Write in place so Waybar's reload_style_on_change watcher keeps the
     # file's inode and reloads only CSS (preserving tray/SNI registrations).
-    cat "$dir/waybar.css" > "$CONFIG_HOME/waybar/rice/colors.css"
-    put_file "$dir/mako.conf" "$CONFIG_HOME/mako/rice/theme.conf"
-    put_file "$dir/foto.rasi" "$CONFIG_HOME/foto/rice/current.rasi"
-    put_file "$dir/foot.ini" "$CONFIG_HOME/foot/rice.ini"
+    local colors="$CONFIG_HOME/waybar/rice/colors.css"
+    [[ -L "$colors" ]] && rm -f "$colors"
+    cat "$dir/waybar.css" > "$colors"
+    link_file "$dir/mako.conf" "$CONFIG_HOME/mako/rice/theme.conf"
+    link_file "$dir/foto.rasi" "$CONFIG_HOME/foto/rice/current.rasi"
+    link_file "$dir/foot.ini" "$CONFIG_HOME/foot/rice.ini"
     state_write theme "$id"
 
     local wp gtk scheme icons dark
@@ -251,7 +252,7 @@ animation_set() {
     local src="$ANIM_DIR/$id.kdl"
     [[ -f "$src" ]] || die "unknown animation: $id"
     ensure_dirs
-    put_file "$src" "$CURRENT_DIR/animation.kdl"
+    link_file "$src" "$CURRENT_DIR/animation.kdl"
     state_write animation "$id"
     reload_niri
 }
