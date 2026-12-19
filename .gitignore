@@ -9,3 +9,6 @@ mako/rice/
 foto/rice/
 foot/rice.ini
 __pycache__/
+mpv/memo-history.jsonl
+mpv/ytsub_cache_dir/
+mpv/subtitles/

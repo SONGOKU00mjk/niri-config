@@ -1,6 +1,6 @@
 # Niri RICE
 
-A compact, resource-light [Niri](https://github.com/YaLTeR/niri) desktop setup built around **Foto**, **Waybar**, **Mako**, **Wally** and **Foot**.
+A compact, resource-light [Niri](https://github.com/YaLTeR/niri) desktop setup built around **Foto**, **Waybar**, **Mako**, **Wally**, **Foot**, **mpv** and **Neovim**.
 
 Four coordinated themes restyle the compositor, bar, notifications, launcher, terminals, GTK apps, icons and wallpaper together. **4 themes** and **20 window animations** (19 from [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection) plus Niri's stock motion) can be switched live without restarting the session.
 
@@ -166,7 +166,7 @@ The familiar Niri binds (columns, workspaces 1–9, column width presets, overvi
 
 - **VRR:** outputs use on-demand VRR; game windows (Steam native titles, Proton/Wine `.exe` windows, Lutris, Heroic, Gamescope) always enable it, and mpv enables it only while actively playing fullscreen (its companion profile temporarily changes the Wayland app-id to `mpv-vrr`; windowed/PiP playback never pins the desktop refresh rate). `debug { skip-cursor-only-updates-during-vrr }` avoids cursor-only refreshes while VRR is active.
 - **Game window rules (`config.d/gaming.kdl`):** games bypass desktop-only compositor effects — no rounded-corner clipping, focus ring/border, shadow or blur.
-- **mpv VRR companion profile:** put `wayland-app-id=mpv` in `mpv.conf` and add to `profiles.conf`:
+- **mpv VRR companion profile:** bundled in [`mpv/mpv.conf`](mpv/mpv.conf) (`wayland-app-id=mpv`) and [`mpv/profiles.conf`](mpv/profiles.conf):
 
   ```ini
   [vrr-fullscreen]
@@ -197,6 +197,26 @@ Base config `mako/config` sets layout/font/position and ends with `include=~/.co
 - **Foot:** `foot/foot.ini` hot-includes `~/.config/foot/rice.ini` (the only terminal config shipped).
 - **GTK:** `gsettings` (`gtk-theme`, `color-scheme`, `icon-theme`) plus GTK3/GTK4 `settings.ini` and GTK4 override symlinks are updated by `rice theme set`, so newly launched GTK apps match.
 
+### mpv
+
+The full `~/.config/mpv/` setup is tracked under [`mpv/`](mpv/) and symlinked by the installer:
+
+- `mpv.conf` / `profiles.conf` — smooth VRR fullscreen playback (`video-sync=audio`, `interpolation=no`, `vo=gpu-next`, Vulkan, `hwdec=auto`) with anime shader profiles, debanding, subtitle styling and the `[vrr-fullscreen]` companion profile used by Niri's `^mpv-vrr$` window rule.
+- `input.conf` — custom keybinds wired to uosc and the bundled scripts.
+- `scripts/`, `script-opts/` — uosc, thumbfast, quality-menu, evafast, memo, yt-dlp subtitles (`ytsub`), SponsorBlock, reload, cycle-commands and custom shader helpers.
+- `shaders/` — bundled shader collections (CuNNy, SSim, CfL, Anime4K, Ani4Kv2/AniSD, ArtCNN, ACNet, RAVU, NNEDI3, CAS/FSR/NVScaler, denoise/sharpen helpers).
+- `fonts/` — OSD/uosc fonts used by the config.
+- Runtime history/cache (`mpv/memo-history.jsonl`, `mpv/ytsub_cache_dir/`, `mpv/subtitles/`) stays inside the checkout but is gitignored.
+
+### Neovim
+
+The LazyVim-based `~/.config/nvim/` setup is tracked under [`nvim/`](nvim/) and symlinked by the installer:
+
+- `init.lua` + `lua/config/{lazy,options,keymaps,autocmds}.lua` — LazyVim bootstrap and personal overrides.
+- `lua/plugins/catppuccin.lua` — Catppuccin Mocha (mauve accent) colorscheme for LazyVim.
+- `lazy-lock.json` — pinned plugin revisions; `lazyvim.json`, `stylua.toml`, `.neoconf.json` and the upstream starter files complete the setup.
+
+Plugins install into Neovim's data directory (`~/.local/share/nvim/lazy/`) on first launch, so the config directory itself stays tiny and easy to share.
 ## CLI
 
 ```sh
@@ -222,7 +242,7 @@ State is plain text under `~/.config/niri/rice/state/` (`theme`, `animation`, `w
 
 The installer detects the OS and installs missing core packages automatically on Arch, Debian/Ubuntu, Fedora, openSUSE, Alpine and Void. In short you need:
 
-- `niri` (26.04 tested), `waybar` (0.16 tested), `mako`, `foot`, `foto`, `wally`
+- `niri` (26.04 tested), `waybar` (0.16 tested), `mako`, `foot`, `foto`, `wally`, `mpv`, `neovim`
 - `wl-clipboard`, `libnotify`, `cliphist`, `playerctl` (screenshots use Niri's built-in tool — no `slurp`/`grim`)
 - `python3` (Waybar layout badge), `glib2`/`gsettings` (`glib2` or `libglib2.0-bin`)
 - Optional: `irori` — a game launcher (not required by the desktop; install it from [irori-app/irori](https://github.com/irori-app/irori) or with `--with-irori`)
@@ -261,14 +281,14 @@ The installer:
 1. Installs missing core dependencies via your package manager, plus `wally`/`foto` via their official installers (skip with `--no-deps`).
 2. Optionally installs Irori with its official installer when `--with-irori` is given.
 3. Backs up replaced config files to `~/.config/niri-rice-backup-<timestamp>/`.
-4. Symlinks the repo's `niri/`, `waybar/`, `mako/`, `foto/` and `foot/` directories into `~/.config/`, and `bin/{rice,rice-menu}` into `~/.local/bin/`. There are no copies: the repo **is** the live config, so editing a file in the checkout takes effect on the next reload and `git status` shows real changes.
+4. Symlinks the repo's `niri/`, `waybar/`, `mako/`, `foto/`, `foot/`, `mpv/` and `nvim/` directories into `~/.config/`, and `bin/{rice,rice-menu}` into `~/.local/bin/`. There are no copies: the repo **is** the live config, so editing a file in the checkout takes effect on the next reload and `git status` shows real changes.
 5. Copies the bundled wallpapers to `~/Pictures/Wallpapers/` (without overwriting existing files).
 6. Renders the saved or default theme (`mocha`) palette through the templates and symlinks the animation (`glide`) before any reload (safe for live reload).
 7. Applies the saved or theme-default wallpaper through Wally, reloads Mako, and cleanly restarts a running Waybar (its config shape changed).
 
 Overrides: `DEFAULT_THEME=mauve DEFAULT_ANIMATION=tv_crt ./install.sh`. Existing state is preserved on re-run; remove `~/.config/niri/rice/state/` to return to installer defaults.
 
-When run from a local clone, the symlinks point straight at that clone. When piped through `curl`, the script keeps a persistent checkout at `~/.local/share/niri-config` (override with `NIRI_CONFIG_DIR=...`) and symlinks to it, so updates and live edits still have a stable source. Runtime state and generated files (`niri/rice/{current,state}/`, `waybar/rice/colors.css`, `mako/rice/`, `foto/rice/`, `foot/rice.ini`) are gitignored.
+When run from a local clone, the symlinks point straight at that clone. When piped through `curl`, the script keeps a persistent checkout at `~/.local/share/niri-config` (override with `NIRI_CONFIG_DIR=...`) and symlinks to it, so updates and live edits still have a stable source. Runtime state and generated files (`niri/rice/{current,state}/`, `waybar/rice/colors.css`, `mako/rice/`, `foto/rice/`, `foot/rice.ini`, `mpv/memo-history.jsonl`, `mpv/ytsub_cache_dir/`, `mpv/subtitles/`) are gitignored. The curl installer preserves the Niri rice state plus mpv history/cache when refreshing `~/.local/share/niri-config`.
 
 After installation, verify:
 
@@ -288,6 +308,8 @@ Adjust these after cloning for your hardware:
 - `waybar/modules/left.jsonc` → `temperature#cpu` / `temperature#gpu` (`hwmon-name`: `k10temp`, `amdgpu`)
 - `waybar/modules/right.jsonc` → `network.interface` (`enp10s0`) and `niri/language` formats (`EN` / `AR`)
 - `niri/rice/themes/index.tsv` → theme order, tagline, wallpaper filename and GTK/icon theme names; `niri/rice/themes/*/palette` → colors
+- `mpv/mpv.conf`, `mpv/profiles.conf` → display mode / shader / VRR profile tuning (`screenshot-dir`, `ytdl-format`, etc.)
+- `nvim/lua/plugins/catppuccin.lua` → editor colorscheme/accent if you want to match a different theme
 
 The configuration assumes a Wayland session with `mako`, `waybar`, `wally`, `foto`, and `rice` (the Niri binds call `~/.local/bin/rice` directly; screenshots use Niri's built-in actions).
 
@@ -329,6 +351,19 @@ niri-config/
 ├── mako/config
 ├── foto/config.toml
 ├── foot/foot.ini
+├── mpv/
+│   ├── mpv.conf             # VRR-safe playback, gpu-next/Vulkan, deband, subtitles
+│   ├── profiles.conf        # shader profiles + [vrr-fullscreen] app-id toggle
+│   ├── input.conf           # uosc + script keybinds
+│   ├── scripts/             # uosc, thumbfast, quality-menu, evafast, memo, ytsub, ...
+│   ├── script-opts/         # per-script settings
+│   ├── shaders/             # bundled upscaler/denoise/sharpen shader collections
+│   └── fonts/               # OSD/subtitle/uosc fonts
+├── nvim/
+│   ├── init.lua             # LazyVim bootstrap
+│   ├── lua/config/          # lazy, options, keymaps, autocmds
+│   ├── lua/plugins/         # catppuccin colorscheme + plugin overrides
+│   └── lazy-lock.json       # pinned plugin revisions
 └── screenshots/
 ```
 
@@ -341,6 +376,8 @@ Installed layout (all symlinks into the checkout):
 ~/.config/mako                         -> <checkout>/mako
 ~/.config/foto                         -> <checkout>/foto
 ~/.config/foot                         -> <checkout>/foot
+~/.config/mpv                          -> <checkout>/mpv
+~/.config/nvim                         -> <checkout>/nvim
 ```
 
 Runtime files inside the checkout (gitignored):
@@ -351,6 +388,7 @@ niri/rice/current/animation.kdl               -> symlink to active animation
 niri/rice/state/{theme,animation,wallpaper}   -> saved selections
 waybar/rice/colors.css                        -> rendered from templates/waybar.css (written in place)
 mako/rice/theme.conf, foto/rice/current.rasi, foot/rice.ini -> rendered theme files
+mpv/memo-history.jsonl, mpv/ytsub_cache_dir/, mpv/subtitles/ -> mpv runtime history/cache
 ```
 
 ## Notes & uninstall
@@ -358,7 +396,7 @@ mako/rice/theme.conf, foto/rice/current.rasi, foot/rice.ini -> rendered theme fi
 - **Foto .rasi timing:** Foto loads its `.rasi` once at launch. `rice theme set` writes the new `current.rasi` immediately; the next Foto window uses it. (The picker itself previews colors by applying the theme live to Niri/Waybar/Mako/terminal/wallpaper.)
 - **Waybar reload:** `rice theme set` never sends `SIGUSR2`; it rewrites `colors.css` in place and relies on `reload_style_on_change`, preserving tray/SNI registrations. Only `install.sh` restarts Waybar because the module layout changes.
 - **Wally:** switching themes uses `wally set -m fill --transition fade --duration 350`; if no daemon is reachable, `rice` starts one detached.
-- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, remove the symlinks in `~/.config/{niri,waybar,mako,foto,foot}` and `~/.local/bin/{rice,rice-menu}`, and delete `~/.local/share/niri-config` if you used the curl installer. `niri msg action load-config-file` reloads the restored Niri config.
+- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, remove the symlinks in `~/.config/{niri,waybar,mako,foto,foot,mpv,nvim}` and `~/.local/bin/{rice,rice-menu}`, and delete `~/.local/share/niri-config` if you used the curl installer. `niri msg action load-config-file` reloads the restored Niri config.
 
 ## Credits & license
 
@@ -367,4 +405,6 @@ mako/rice/theme.conf, foto/rice/current.rasi, foot/rice.ini -> rendered theme fi
 - **Niri:** [YaLTeR/niri](https://github.com/YaLTeR/niri) (GPL-3.0).
 - **Foto** and **Wally:** separate projects by SONGOKU00mjk, installed from their own repositories under their own licenses.
 - **Irori (optional):** [irori-app/irori](https://github.com/irori-app/irori), GPL-3.0-or-later; not bundled or required by this repo.
+- **mpv scripts, shaders and fonts:** bundled third-party components (uosc, thumbfast, quality-menu, evafast, memo, ytsub, SponsorBlock minimal, reload, cycle-commands, CuNNy, SSim, CfL, Anime4K, Ani4Kv2/AniSD, ArtCNN, ACNet, RAVU, NNEDI3 and others) remain under their respective upstream licenses; see the header comments in each file. The `mpv/` configuration files are GPL-3.0-or-later like the rest of this repo.
+- **Neovim config:** derived from [LazyVim/starter](https://github.com/LazyVim/starter) (Apache-2.0, license retained at [`nvim/LICENSE`](nvim/LICENSE)); plugins referenced in `lazy-lock.json` and Catppuccin keep their own upstream licenses.
 - Catppuccin, Tokyo Night, adw-gtk3 and the icon themes belong to their respective authors.

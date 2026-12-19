@@ -51,9 +51,16 @@ else
         for d in state current; do
             [[ -d "$INSTALL_DIR/niri/rice/$d" ]] || continue
             mkdir -p "$TMP_DIR/niri-config-main/niri/rice"
+            rm -rf "$TMP_DIR/niri-config-main/niri/rice/$d"
             cp -a "$INSTALL_DIR/niri/rice/$d" "$TMP_DIR/niri-config-main/niri/rice/$d"
         done
     fi
+    for f in mpv/memo-history.jsonl mpv/ytsub_cache_dir mpv/subtitles; do
+        [[ -e "$INSTALL_DIR/$f" ]] || continue
+        mkdir -p "$TMP_DIR/niri-config-main/$(dirname -- "$f")"
+        rm -rf "$TMP_DIR/niri-config-main/$f"
+        cp -a "$INSTALL_DIR/$f" "$TMP_DIR/niri-config-main/$f"
+    done
     rm -rf "$INSTALL_DIR"
     mkdir -p "$(dirname -- "$INSTALL_DIR")"
     mv "$TMP_DIR/niri-config-main" "$INSTALL_DIR"
@@ -160,6 +167,8 @@ install_deps() {
             need gsettings glib2
             need cliphist cliphist
             need playerctl playerctl
+            need mpv mpv
+            need nvim neovim
             ;;
         debian)
             need niri niri
@@ -172,6 +181,8 @@ install_deps() {
             need gsettings libglib2.0-bin
             need cliphist cliphist
             need playerctl playerctl
+            need mpv mpv
+            need nvim neovim
             ;;
         fedora)
             need niri niri
@@ -184,6 +195,8 @@ install_deps() {
             need gsettings glib2
             need cliphist cliphist
             need playerctl playerctl
+            need mpv mpv
+            need nvim neovim
             ;;
         suse)
             need niri niri
@@ -196,6 +209,8 @@ install_deps() {
             need gsettings glib2-tools
             need cliphist cliphist
             need playerctl playerctl
+            need mpv mpv
+            need nvim neovim
             ;;
         alpine)
             need niri niri
@@ -208,6 +223,8 @@ install_deps() {
             need gsettings glib
             need cliphist cliphist
             need playerctl playerctl
+            need mpv mpv
+            need nvim neovim
             ;;
         void)
             need niri niri
@@ -220,10 +237,12 @@ install_deps() {
             need gsettings glib
             need cliphist cliphist
             need playerctl playerctl
+            need mpv mpv
+            need nvim neovim
             ;;
         *)
             printf 'install.sh: distro not recognised (%s); skipping system package installation.\n' "$OS_NAME" >&2
-            printf 'install.sh: install niri, waybar, mako, foot, python3, wl-clipboard, libnotify, cliphist and playerctl manually.\n' >&2
+            printf 'install.sh: install niri, waybar, mako, foot, python3, wl-clipboard, libnotify, cliphist, playerctl, mpv and neovim manually.\n' >&2
             ;;
     esac
 
@@ -275,7 +294,7 @@ install_deps() {
     fi
 
     local -a still_missing=()
-    for cmd in niri waybar mako foot wally foto wl-copy notify-send gsettings cliphist playerctl; do
+    for cmd in niri waybar mako foot wally foto wl-copy notify-send gsettings cliphist playerctl mpv nvim; do
         command -v "$cmd" >/dev/null 2>&1 || still_missing+=("$cmd")
     done
     if ((${#still_missing[@]})); then
@@ -330,6 +349,8 @@ link_path "$SRC/waybar"    "$CONFIG_HOME/waybar"
 link_path "$SRC/mako"      "$CONFIG_HOME/mako"
 link_path "$SRC/foto"      "$CONFIG_HOME/foto"
 link_path "$SRC/foot"      "$CONFIG_HOME/foot"
+link_path "$SRC/mpv"       "$CONFIG_HOME/mpv"
+link_path "$SRC/nvim"      "$CONFIG_HOME/nvim"
 link_path "$SRC/bin/rice"       "$BIN_DIR/rice"
 link_path "$SRC/bin/rice-menu"  "$BIN_DIR/rice-menu"
 # Screenshots now use Niri's built-in tool; drop the old helper on upgrades.
