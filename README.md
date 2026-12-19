@@ -214,7 +214,7 @@ The LazyVim-based `~/.config/nvim/` setup is tracked under [`nvim/`](nvim/) and 
 
 - `init.lua` + `lua/config/{lazy,options,keymaps,autocmds}.lua` — LazyVim bootstrap and personal overrides.
 - `lua/plugins/catppuccin.lua` — Catppuccin Mocha (mauve accent) colorscheme for LazyVim.
-- `lazy-lock.json` — pinned plugin revisions; `lazyvim.json`, `stylua.toml`, `.neoconf.json` and the upstream starter files complete the setup.
+- `lazy-lock.json` — pinned plugin revisions; `lazyvim.json` and `stylua.toml` complete the setup. The unused LazyVim starter example, README and nested-repo `.gitignore` were removed.
 
 Plugins install into Neovim's data directory (`~/.local/share/nvim/lazy/`) on first launch, so the config directory itself stays tiny and easy to share.
 ## CLI
