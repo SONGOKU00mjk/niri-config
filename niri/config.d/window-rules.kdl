@@ -21,8 +21,17 @@ window-rule {
     }
 }
 
-// Variable refresh rate for video players (games live in gaming.kdl).
+// Variable refresh rate for fullscreen video playback (games live in gaming.kdl).
+// mpv only sets its Wayland app-id to "mpv-vrr" while actively playing
+// fullscreen (see [vrr-fullscreen] in mpv's profiles.conf); plain "mpv" is
+// windowed/PiP and must not pin the output to the video frame rate.
+// The matching mpv profile is:
+//   [vrr-fullscreen]
+//   profile-restore=copy
+//   profile-cond=fullscreen and not pause and not p["idle-active"] and not p["eof-reached"]
+//   wayland-app-id=mpv-vrr
+// (with wayland-app-id=mpv in mpv.conf). Without it this rule is a no-op.
 window-rule {
-    match app-id="^mpv$"
+    match app-id="^mpv-vrr$"
     variable-refresh-rate true
 }

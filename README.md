@@ -164,8 +164,18 @@ The familiar Niri binds (columns, workspaces 1–9, column width presets, overvi
 
 ### Gaming
 
-- **VRR:** outputs use on-demand VRR; game windows (Steam native titles, Proton/Wine `.exe` windows, Lutris, Heroic, Gamescope) and mpv enable it. `debug { skip-cursor-only-updates-during-vrr }` avoids cursor-only refreshes while VRR is active.
+- **VRR:** outputs use on-demand VRR; game windows (Steam native titles, Proton/Wine `.exe` windows, Lutris, Heroic, Gamescope) always enable it, and mpv enables it only while actively playing fullscreen (its companion profile temporarily changes the Wayland app-id to `mpv-vrr`; windowed/PiP playback never pins the desktop refresh rate). `debug { skip-cursor-only-updates-during-vrr }` avoids cursor-only refreshes while VRR is active.
 - **Game window rules (`config.d/gaming.kdl`):** games bypass desktop-only compositor effects — no rounded-corner clipping, focus ring/border, shadow or blur.
+- **mpv VRR companion profile:** put `wayland-app-id=mpv` in `mpv.conf` and add to `profiles.conf`:
+
+  ```ini
+  [vrr-fullscreen]
+  profile-restore=copy
+  profile-cond=fullscreen and not pause and not p["idle-active"] and not p["eof-reached"]
+  wayland-app-id=mpv-vrr
+  ```
+
+  Keep `video-sync=audio` and `interpolation=no`: `video-sync=audio` follows Wayland presentation feedback and lets VRR match each frame's exact duration, while `display-resample` assumes a fixed refresh clock and drifts under VRR.
 - **Environment:** `mesa_glthread "true"` enables threaded OpenGL dispatch for Mesa/AMD games; the config already prefers Wayland and Xwayland satellite handling via Niri.
 - **Screenshots:** Niri's built-in tool handles region (`Print`), screen (`Ctrl+Print`) and window (`Alt+Print`) captures; screenshots are written to `~/Pictures/Screenshots/` by `screenshot-path`.
 
