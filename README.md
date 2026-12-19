@@ -146,7 +146,6 @@ Live-preview binds:
 | `Mod+Shift+T` | Theme picker — Foto live preview (Enter applies, Esc reverts) |
 | `Mod+Shift+A` | Animation picker — Foto live preview (Enter applies, Esc reverts) |
 | `Mod+Shift+W` | Wallpaper browser — Foto images mode, picks go through `rice`/Wally |
-| `Mod+Shift+S` | Region screenshot using Niri's built-in screenshot tool (saves to `~/Pictures/Screenshots`) |
 
 Application binds:
 
@@ -165,7 +164,7 @@ The familiar Niri binds (columns, workspaces 1–9, column width presets, overvi
 - **VRR:** outputs use on-demand VRR; game windows (Steam native titles, Proton/Wine `.exe` windows, Lutris, Heroic, Gamescope) and mpv enable it. `debug { skip-cursor-only-updates-during-vrr }` avoids cursor-only refreshes while VRR is active.
 - **Game window rules (`config.d/gaming.kdl`):** games bypass desktop-only compositor effects — no rounded-corner clipping, focus ring/border, shadow or blur.
 - **Environment:** `mesa_glthread "true"` enables threaded OpenGL dispatch for Mesa/AMD games; the config already prefers Wayland and Xwayland satellite handling via Niri.
-- **Screenshots:** Niri's built-in tool handles region (`Mod+Shift+S`), screen (`Ctrl+Print`) and window (`Alt+Print`) captures; screenshots are written to `~/Pictures/Screenshots/` by `screenshot-path`.
+- **Screenshots:** Niri's built-in tool handles region (`Print`), screen (`Ctrl+Print`) and window (`Alt+Print`) captures; screenshots are written to `~/Pictures/Screenshots/` by `screenshot-path`.
 
 At login, `rice wallpaper-restore` starts/reuses the Wally daemon and restores the saved wallpaper (falling back to the active theme's default).
 
