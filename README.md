@@ -14,7 +14,7 @@ Copy and paste this in a terminal:
 curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/install.sh | bash
 ```
 
-The script detects your distro (`pacman`, `apt`, `dnf`, `zypper`), installs missing core dependencies, fetches `wally` and `foto` from their official release installers, backs up existing configs, and applies the default theme, animation and wallpaper. Add Irori (optional game launcher) with:
+The script detects your OS from `/etc/os-release` and picks the native package manager (`pacman` on Arch, `apt-get` on Debian/Ubuntu, `dnf` on Fedora, `zypper` on openSUSE, `apk` on Alpine, `xbps-install` on Void), installs only missing core dependencies, fetches `wally` and `foto` from their official release installers, backs up existing configs, and applies the default theme, animation and wallpaper. Add Irori (optional game launcher) with:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/install.sh | bash -s -- --with-irori
@@ -200,7 +200,7 @@ State is plain text under `~/.config/niri/rice/state/` (`theme`, `animation`, `w
 
 ### Requirements
 
-The installer can install the core packages automatically when run on Arch, Debian/Ubuntu, Fedora or openSUSE. In short you need:
+The installer detects the OS and installs missing core packages automatically on Arch, Debian/Ubuntu, Fedora, openSUSE, Alpine and Void. In short you need:
 
 - `niri` (26.04 tested), `waybar` (0.16 tested), `mako`, `foot`, `foto`, `wally`
 - `slurp`, `grim`, `wl-clipboard`, `libnotify`, `cliphist`, `playerctl`

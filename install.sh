@@ -67,25 +67,76 @@ run_root() {
     fi
 }
 
+detect_os() {
+    OS_ID="unknown"
+    OS_LIKE=""
+    OS_NAME="Linux"
+    if [[ -r /etc/os-release ]]; then
+        # shellcheck disable=SC1091
+        . /etc/os-release
+        OS_ID="${ID:-unknown}"
+        OS_LIKE="${ID_LIKE:-}"
+        OS_NAME="${PRETTY_NAME:-${NAME:-$OS_ID}}"
+    fi
+
+    DISTRO_FAMILY=""
+    case " $OS_ID $OS_LIKE " in
+        *" arch "*|*" manjaro "*|*" endeavouros "*|*" cachyos "*|*" garuda "*) DISTRO_FAMILY="arch" ;;
+        *" debian "*|*" ubuntu "*|*" linuxmint "*|*" pop "*|*" kali "*) DISTRO_FAMILY="debian" ;;
+        *" fedora "*|*" rhel "*|*" centos "*|*" rocky "*|*" alma "*|*" nobara "*) DISTRO_FAMILY="fedora" ;;
+        *" opensuse "*|*" suse "*|*" sles "*) DISTRO_FAMILY="suse" ;;
+        *" alpine "*) DISTRO_FAMILY="alpine" ;;
+        *" void "*) DISTRO_FAMILY="void" ;;
+    esac
+
+    PKG_MANAGER=""
+    for candidate in pacman apt-get dnf zypper apk xbps-install; do
+        if command -v "$candidate" >/dev/null 2>&1; then
+            PKG_MANAGER="$candidate"
+            break
+        fi
+    done
+    if [[ -z "$DISTRO_FAMILY" ]]; then
+        case "$PKG_MANAGER" in
+            pacman) DISTRO_FAMILY="arch" ;;
+            apt-get) DISTRO_FAMILY="debian" ;;
+            dnf) DISTRO_FAMILY="fedora" ;;
+            zypper) DISTRO_FAMILY="suse" ;;
+            apk) DISTRO_FAMILY="alpine" ;;
+            xbps-install) DISTRO_FAMILY="void" ;;
+        esac
+    fi
+    # Prefer the package manager native to the detected distro family.
+    local preferred=""
+    case "$DISTRO_FAMILY" in
+        arch) preferred="pacman" ;;
+        debian) preferred="apt-get" ;;
+        fedora) preferred="dnf" ;;
+        suse) preferred="zypper" ;;
+        alpine) preferred="apk" ;;
+        void) preferred="xbps-install" ;;
+    esac
+    if [[ -n "$preferred" ]] && command -v "$preferred" >/dev/null 2>&1; then
+        PKG_MANAGER="$preferred"
+    fi
+}
+
 install_deps() {
     local -a missing=()
-    local spec cmd pkg
+    local cmd pkg pm family
 
-    # Commands provided by normal distro packages; package names differ per
-    # distro, so each distro helper maps command -> package below.
+    detect_os
+    pm="$PKG_MANAGER"
+    family="$DISTRO_FAMILY"
+    printf 'Detected OS: %s (%s)\n' "$OS_NAME" "${family:-unknown}"
+
     need() {
         cmd="$1"; pkg="$2"
         command -v "$cmd" >/dev/null 2>&1 || missing+=("$pkg")
     }
 
-    local pm=""
-    for candidate in pacman apt-get dnf zypper; do
-        if command -v "$candidate" >/dev/null 2>&1; then pm="$candidate"; break; fi
-    done
-    [[ -n "$pm" ]] || { printf 'install.sh: no supported package manager found (pacman/apt/dnf/zypper); skipping system packages.\n' >&2; return 0; }
-
-    case "$pm" in
-        pacman)
+    case "$family" in
+        arch)
             need niri niri
             need waybar waybar
             need mako mako
@@ -98,11 +149,8 @@ install_deps() {
             need gsettings glib2
             need cliphist cliphist
             need playerctl playerctl
-            for pkg in "${missing[@]}"; do
-                run_root pacman -S --needed --noconfirm "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
-            done
             ;;
-        apt-get)
+        debian)
             need niri niri
             need waybar waybar
             need mako mako-notifier
@@ -115,14 +163,8 @@ install_deps() {
             need gsettings libglib2.0-bin
             need cliphist cliphist
             need playerctl playerctl
-            if ((${#missing[@]})); then
-                run_root apt-get update || true
-                for pkg in "${missing[@]}"; do
-                    run_root apt-get install -y "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
-                done
-            fi
             ;;
-        dnf)
+        fedora)
             need niri niri
             need waybar waybar
             need mako mako
@@ -135,11 +177,8 @@ install_deps() {
             need gsettings glib2
             need cliphist cliphist
             need playerctl playerctl
-            for pkg in "${missing[@]}"; do
-                run_root dnf install -y "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
-            done
             ;;
-        zypper)
+        suse)
             need niri niri
             need waybar waybar
             need mako mako
@@ -152,11 +191,64 @@ install_deps() {
             need gsettings glib2-tools
             need cliphist cliphist
             need playerctl playerctl
-            for pkg in "${missing[@]}"; do
-                run_root zypper --non-interactive install "$pkg" || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
-            done
+            ;;
+        alpine)
+            need niri niri
+            need waybar waybar
+            need mako mako
+            need foot foot
+            need python3 python3
+            need slurp slurp
+            need grim grim
+            need wl-copy wl-clipboard
+            need notify-send libnotify
+            need gsettings glib
+            need cliphist cliphist
+            need playerctl playerctl
+            ;;
+        void)
+            need niri niri
+            need waybar waybar
+            need mako mako
+            need foot foot
+            need python3 python3
+            need slurp slurp
+            need grim grim
+            need wl-copy wl-clipboard
+            need notify-send libnotify
+            need gsettings glib
+            need cliphist cliphist
+            need playerctl playerctl
+            ;;
+        *)
+            printf 'install.sh: distro not recognised (%s); skipping system package installation.\n' "$OS_NAME" >&2
+            printf 'install.sh: install niri, waybar, mako, foot, python3, slurp, grim, wl-clipboard, libnotify, cliphist and playerctl manually.\n' >&2
             ;;
     esac
+
+    if ((${#missing[@]})); then
+        if [[ -z "$pm" ]]; then
+            printf 'install.sh: no supported package manager found; install these packages manually: %s\n' "${missing[*]}" >&2
+        else
+            printf 'Installing missing packages via %s: %s\n' "$pm" "${missing[*]}"
+            if [[ "$pm" == "apt-get" ]]; then
+                run_root apt-get update || true
+            fi
+            for pkg in "${missing[@]}"; do
+                case "$pm" in
+                    pacman) run_root pacman -S --needed --noconfirm "$pkg" ;;
+                    apt-get) run_root apt-get install -y "$pkg" ;;
+                    dnf) run_root dnf install -y "$pkg" ;;
+                    zypper) run_root zypper --non-interactive install "$pkg" ;;
+                    apk) run_root apk add "$pkg" ;;
+                    xbps-install) run_root xbps-install -Sy -y "$pkg" ;;
+                    *) return 1 ;;
+                esac || printf 'install.sh: could not install %s; continuing.\n' "$pkg" >&2
+            done
+        fi
+    elif [[ -n "$family" ]]; then
+        printf 'All core system packages are already installed.\n'
+    fi
 
     # Tools that are usually not packaged by distros: use their official
     # release installers (prebuilt, checksum-verified).
@@ -179,6 +271,15 @@ install_deps() {
             curl -fsSL https://packages.irori.app/install.sh | sh \
                 || printf 'install.sh: Irori install failed; see https://github.com/irori-app/irori\n' >&2
         fi
+    fi
+
+    local -a still_missing=()
+    for cmd in niri waybar mako foot wally foto wl-copy notify-send gsettings slurp grim cliphist playerctl; do
+        command -v "$cmd" >/dev/null 2>&1 || still_missing+=("$cmd")
+    done
+    if ((${#still_missing[@]})); then
+        printf 'install.sh: still missing commands: %s\n' "${still_missing[*]}" >&2
+        printf '  Niri install guide: https://github.com/YaLTeR/niri/wiki/Getting-Started\n' >&2
     fi
 }
 
