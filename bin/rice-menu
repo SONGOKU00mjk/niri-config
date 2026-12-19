@@ -79,7 +79,7 @@ if [[ "$RETV" != "0" ]]; then
     printf '\000keep-selection\037true\n'
 fi
 
-while IFS=$'\t' read -r id name tagline; do
+while IFS=$'\t' read -r id name tagline _; do
     [[ -n "$id" ]] || continue
     if [[ "$id" == "$anchor" ]]; then
         printf '* %s  ·  %s\000info\037%s:%s\000meta\037%s %s\n' \

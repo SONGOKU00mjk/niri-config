@@ -1,4 +1,4 @@
-// Mocha — orchestrated by Foto RICE
+// {{name}} — orchestrated by Foto RICE
 // Included from ~/.config/niri/config.kdl via rice/current/theme.kdl.
 // The full layout lives here so the themed border always applies (Niri does
 // not merge partial layout blocks across includes).
@@ -22,9 +22,9 @@ layout {
     // Focused window ring: bright accent gradient, no border on inactive windows.
     border {
         width 3
-        active-gradient from="#cba6f7" to="#89b4fa" angle=90
+        active-gradient from="#{{accent}}" to="#{{accent2}}" angle=90
         inactive-color "#00000000"
-        urgent-color "#f38ba8"
+        urgent-color "#{{red}}"
     }
 
     shadow {
@@ -36,5 +36,5 @@ layout {
 }
 
 overview {
-    backdrop-color "#1e1e2e"
+    backdrop-color "#{{base}}"
 }

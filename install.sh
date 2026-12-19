@@ -337,9 +337,14 @@ rm -f "$BIN_DIR/screenshot-region"
 
 mkdir -p "$SRC/niri/rice/current" "$SRC/niri/rice/state"
 
+theme_exists() {
+    [[ -n "$1" && -f "$SRC/niri/rice/themes/$1/palette" ]] || return 1
+    awk -F '\t' -v id="$1" '$1 == id { found=1 } END { exit !found }' \
+        "$SRC/niri/rice/themes/index.tsv"
+}
 theme_id="$prev_theme"
-[[ -n "$theme_id" && -f "$SRC/niri/rice/themes/$theme_id/meta" ]] || theme_id="$DEFAULT_THEME"
-[[ -f "$SRC/niri/rice/themes/$theme_id/meta" ]] || theme_id="mocha"
+theme_exists "$theme_id" || theme_id="$DEFAULT_THEME"
+theme_exists "$theme_id" || theme_id="mocha"
 anim_id="$prev_anim"
 [[ -n "$anim_id" && -f "$SRC/niri/rice/animations/$anim_id.kdl" ]] || anim_id="$DEFAULT_ANIMATION"
 [[ -f "$SRC/niri/rice/animations/$anim_id.kdl" ]] || anim_id="default"
@@ -357,7 +362,8 @@ done
 
 wp="$prev_wallpaper"
 if [[ -z "$wp" || ! -f "$wp" ]]; then
-    wp="$(sed -n 's/^wallpaper=//p' "$SRC/niri/rice/themes/$theme_id/meta" | head -n 1)"
+    wp="$(awk -F '\t' -v id="$theme_id" '$1 == id { print $4; exit }' \
+        "$SRC/niri/rice/themes/index.tsv")"
     case "$wp" in
         "~/"*) wp="$HOME/${wp#\~/}" ;;
         /*) ;;

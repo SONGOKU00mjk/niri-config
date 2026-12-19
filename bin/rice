@@ -2,11 +2,15 @@
 # rice — tiny Niri RICE switcher for themes, animations and wallpapers.
 # Backed by plain text files so it costs one shell process per switch.
 set -euo pipefail
+# Bash 5.2+ treats '&' specially in ${var//pat/repl}; disable that so palette
+# values containing '&' (e.g. "roses & cream") stay literal.
+shopt -u patsub_replacement 2>/dev/null || true
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 RICE_DIR="$CONFIG_HOME/niri/rice"
 THEMES_DIR="$RICE_DIR/themes"
 ANIM_DIR="$RICE_DIR/animations"
+TEMPLATES_DIR="$RICE_DIR/templates"
 CURRENT_DIR="$RICE_DIR/current"
 STATE_DIR="$RICE_DIR/state"
 WALLPAPER_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
@@ -27,6 +31,46 @@ link_file() {
     ln -sfn "$src" "$dst"
 }
 
+# Every theme is one palette file; templates hold the shared app configs.
+declare -A PAL=()
+load_palette() {
+    local file="$1" key val ref
+    PAL=()
+    while IFS='=' read -r key val || [[ -n "$key" ]]; do
+        [[ -n "$key" && "$key" != \#* ]] || continue
+        PAL["$key"]="$val"
+    done < "$file"
+    for key in "${!PAL[@]}"; do
+        val="${PAL[$key]}"
+        while [[ "$val" == \$* ]]; do
+            ref="${val#\$}"
+            [[ -n "${PAL[$ref]+x}" ]] || die "palette $file: unknown token $val (in $key)"
+            val="${PAL[$ref]}"
+        done
+        PAL["$key"]="$val"
+    done
+}
+
+render_template() {
+    local tmpl="$1" text key needle repl
+    text="$(<"$tmpl")"
+    for key in "${!PAL[@]}"; do
+        needle="{{$key}}"
+        repl="${PAL[$key]}"
+        text="${text//"$needle"/$repl}"
+    done
+    printf '%s\n' "$text"
+}
+
+write_rendered() {
+    local tmpl="$1" dst="$2" tmp
+    mkdir -p "$(dirname "$dst")"
+    tmp="$(dirname "$dst")/.$(basename "$dst").tmp.$$"
+    render_template "$tmpl" > "$tmp"
+    rm -f "$dst"
+    mv -f "$tmp" "$dst"
+}
+
 state_read() {
     local f="$STATE_DIR/$1"
     if [[ -s "$f" ]]; then head -n 1 "$f"; fi
@@ -39,9 +83,11 @@ state_write() {
     mv -f "$tmp" "$f"
 }
 
-meta_get() {
-    local dir="$1" key="$2"
-    sed -n "s/^${key}=//p" "$dir/meta" | head -n 1
+# index.tsv columns: id, name, tagline, wallpaper, gtk, icons, color-scheme
+theme_field() {
+    local id="$1" col="$2" idx="$THEMES_DIR/index.tsv"
+    [[ -f "$idx" ]] || return 0
+    awk -F '\t' -v id="$id" -v col="$col" '$1 == id { print $col; exit }' "$idx"
 }
 
 resolve_wallpaper() {
@@ -140,7 +186,7 @@ theme_label() {
 theme_list() {
     local idx="$THEMES_DIR/index.tsv"
     [[ -f "$idx" ]] || die "no themes installed in $THEMES_DIR"
-    cat "$idx"
+    awk -F '\t' '{ print $1 "\t" $2 "\t" $3 }' "$idx"
 }
 
 theme_cycle() {
@@ -174,25 +220,30 @@ theme_set() {
     done
     [[ -n "$id" ]] || die "usage: rice theme set <id> [--no-wallpaper]"
     local dir="$THEMES_DIR/$id"
-    [[ -f "$dir/meta" ]] || die "unknown theme: $id"
+    [[ -f "$dir/palette" ]] || die "unknown theme: $id"
+    [[ -f "$TEMPLATES_DIR/niri.kdl" ]] || die "missing theme templates in $TEMPLATES_DIR"
     ensure_dirs
 
-    link_file "$dir/niri.kdl" "$CURRENT_DIR/theme.kdl"
+    load_palette "$dir/palette"
+    PAL[name]="$(theme_field "$id" 2)"
+    PAL[tagline]="$(theme_field "$id" 3)"
+
+    write_rendered "$TEMPLATES_DIR/niri.kdl" "$CURRENT_DIR/theme.kdl"
     # Write in place so Waybar's reload_style_on_change watcher keeps the
     # file's inode and reloads only CSS (preserving tray/SNI registrations).
     local colors="$CONFIG_HOME/waybar/rice/colors.css"
     [[ -L "$colors" ]] && rm -f "$colors"
-    cat "$dir/waybar.css" > "$colors"
-    link_file "$dir/mako.conf" "$CONFIG_HOME/mako/rice/theme.conf"
-    link_file "$dir/foto.rasi" "$CONFIG_HOME/foto/rice/current.rasi"
-    link_file "$dir/foot.ini" "$CONFIG_HOME/foot/rice.ini"
+    render_template "$TEMPLATES_DIR/waybar.css" > "$colors"
+    write_rendered "$TEMPLATES_DIR/mako.conf" "$CONFIG_HOME/mako/rice/theme.conf"
+    write_rendered "$TEMPLATES_DIR/foto.rasi" "$CONFIG_HOME/foto/rice/current.rasi"
+    write_rendered "$TEMPLATES_DIR/foot.ini" "$CONFIG_HOME/foot/rice.ini"
     state_write theme "$id"
 
     local wp gtk scheme icons dark
-    wp="$(resolve_wallpaper "$(meta_get "$dir" wallpaper)")"
-    gtk="$(meta_get "$dir" gtk_theme)"
-    scheme="$(meta_get "$dir" color_scheme)"
-    icons="$(meta_get "$dir" icon_theme)"
+    wp="$(resolve_wallpaper "$(theme_field "$id" 4)")"
+    gtk="$(theme_field "$id" 5)"
+    scheme="$(theme_field "$id" 7)"
+    icons="$(theme_field "$id" 6)"
     dark=1
     [[ "${scheme:-prefer-dark}" == prefer-light ]] && dark=0
 
@@ -271,7 +322,7 @@ wallpaper_restore() {
     id="$(theme_current)"
     wp="$(state_read wallpaper)"
     if [[ -z "$wp" || ! -f "$wp" ]]; then
-        wp="$(resolve_wallpaper "$(meta_get "$THEMES_DIR/$id" wallpaper)")"
+        wp="$(resolve_wallpaper "$(theme_field "$id" 4)")"
     fi
     if [[ -z "$wp" || ! -f "$wp" ]]; then
         wp="$WALLPAPER_DIR/67.jpg"
@@ -303,7 +354,7 @@ menu() {
         saved_id="$(theme_current)"
         saved_wall="$(state_read wallpaper)"
         if [[ -z "$saved_wall" ]]; then
-            saved_wall="$(resolve_wallpaper "$(meta_get "$THEMES_DIR/$saved_id" wallpaper)")"
+            saved_wall="$(resolve_wallpaper "$(theme_field "$saved_id" 4)")"
         fi
         meta="$THEMES_DIR/index.tsv"
     else

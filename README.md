@@ -45,16 +45,19 @@ curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/insta
 | `mauve` | Mauve | Frappé lavender, rose & mauve velvet | `81.png` | `catppuccin-mocha-mauve-standard+default` · `prefer-dark` | `Catppuccin-SE` | `#ca9ee6` |
 | `tokyo-night` | Tokyo Night | neon midnight blue, cyan & violet | `13.png` | `Tokyonight-Dark` · `prefer-dark` | `Tokyonight-Dark` | `#7aa2f7` |
 
-Wallpaper names in `niri/rice/themes/*/meta` are resolved against `~/Pictures/Wallpapers`; an absolute path (or `~/...`) is also accepted. Pick any other wallpaper with `Mod+Shift+W`, or skip the theme wallpaper with `rice theme set <id> --no-wallpaper`.
+Wallpaper names in `niri/rice/themes/index.tsv` are resolved against `~/Pictures/Wallpapers`; an absolute path (or `~/...`) is also accepted. Pick any other wallpaper with `Mod+Shift+W`, or skip the theme wallpaper with `rice theme set <id> --no-wallpaper`.
 
-Each theme directory ships the same asset set, wired up by `rice theme set`:
+Each theme is **one palette file** — `niri/rice/themes/<id>/palette` — with all app colors defined once. Shared templates in `niri/rice/templates/` hold the config structure, so adding a theme means adding a palette row to `niri/rice/themes/index.tsv` and a matching palette, not copying five config files.
 
-- `niri.kdl` — complete `layout` block (gaps, column presets, shadow), focused-window accent-gradient border (3px, transparent on inactive windows), overview backdrop → symlinked at `~/.config/niri/rice/current/theme.kdl` (included by the Niri config; reloaded live with `niri msg action load-config-file`)
-- `waybar.css` — palette (`@define-color`) → written in place to `~/.config/waybar/rice/colors.css` so Waybar's `reload_style_on_change` reloads CSS without killing the bar or tray
-- `mako.conf` — notification colors, border, radius, urgency accents → symlinked at `~/.config/mako/rice/theme.conf` (`makoctl reload`)
-- `foto.rasi` — Foto launcher colors → symlinked at `~/.config/foto/rice/current.rasi` (loaded on next Foto launch)
-- `foot.ini` — terminal palette + cursor/selection → symlinked at `~/.config/foot/rice.ini` (hot include in Foot)
-- `meta` — label, tagline, wallpaper, GTK theme, icon theme, color-scheme, accents
+`rice theme set` renders the palette through the templates:
+
+- `templates/niri.kdl` → `~/.config/niri/rice/current/theme.kdl` — full `layout` block, accent-gradient border (3px, transparent on inactive windows), overview backdrop (included by Niri; reloaded live)
+- `templates/waybar.css` → `~/.config/waybar/rice/colors.css` — written in place so Waybar's `reload_style_on_change` reloads CSS without killing the bar or tray
+- `templates/mako.conf` → `~/.config/mako/rice/theme.conf` — notification colors and urgency accents (`makoctl reload`)
+- `templates/foto.rasi` → `~/.config/foto/rice/current.rasi` — shared Foto CSS with palette `@define-color` values (loaded on next launch)
+- `templates/foot.ini` → `~/.config/foot/rice.ini` — terminal palette, cursor and selection (hot include in Foot)
+
+Palette values are bare hex/rgba strings; `$token` references reuse another palette entry, and templates substitute `{{token}}` placeholders. Theme names, taglines, wallpapers, GTK/icon themes and color-schemes live in `niri/rice/themes/index.tsv`.
 
 GTK/icon themes are applied through `gsettings` and `~/.config/gtk-{3,4}.0/settings.ini`; GTK4 override links (`~/.config/gtk-4.0/{gtk.css,gtk-dark.css,assets}`) are repointed when the selected theme has a `gtk-4.0/` directory.
 
@@ -69,7 +72,7 @@ The wallpaper selected by each theme is included in [`wallpapers/`](wallpapers/)
 | `mauve` | [`wallpapers/81.png`](wallpapers/81.png) |
 | `tokyo-night` | [`wallpapers/13.png`](wallpapers/13.png) |
 
-`install.sh` copies any missing wallpaper into `~/Pictures/Wallpapers/`; existing files are left untouched. Theme `meta` files store just the basename, resolved by `rice` against that folder.
+`install.sh` copies any missing wallpaper into `~/Pictures/Wallpapers/`; existing files are left untouched. `niri/rice/themes/index.tsv` stores just the basename, resolved by `rice` against that folder.
 
 ## Animations
 
@@ -174,7 +177,7 @@ Base config `mako/config` sets layout/font/position and ends with `include=~/.co
 
 ### Foto
 
-- **Default look:** `foto/config.toml` points `theme_rasi` at `~/.config/foto/rice/current.rasi` (symlinked by `rice theme set`; takes effect next launch).
+- **Default look:** `foto/config.toml` points `theme_rasi` at `~/.config/foto/rice/current.rasi` (rendered by `rice theme set`; takes effect next launch).
 - **Script picker:** `[script] command = "$HOME/.local/bin/rice-menu"` gives Foto script mode a live-preview picker. The active row is star-marked and pinned to the top; arrow keys preview immediately, Enter commits, Esc rolls back both the theme and its wallpaper.
 - **Wallpaper browser:** `[wallpaper] command = "$HOME/.local/bin/rice wallpaper apply {path}"` routes picks through `rice` so Wally cross-fades and the choice persists across theme switches and logins.
 - **Modes:** `drun`, `images`, `script` (`Tab` / `Shift+Tab` cycle; wallpaper opens with `foto wallpaper`).
@@ -215,7 +218,7 @@ The installer detects the OS and installs missing core packages automatically on
 - Optional: `irori` — a game launcher (not required by the desktop; install it from [irori-app/irori](https://github.com/irori-app/irori) or with `--with-irori`)
 - Optional GTK themes/icons used by the palettes: `adw-gtk3`, `Tokyonight-Dark`, `Catppuccin-SE`, `catppuccin-mocha-mauve-standard+default`
 - Optional fonts: `JetBrainsMono Nerd Font`, `ComicShannsMono Nerd Font`
-- Wallpapers: the four theme wallpapers are bundled in [`wallpapers/`](wallpapers/) and installed to `~/Pictures/Wallpapers/` if not already present (edit `niri/rice/themes/*/meta` or use the wallpaper browser for alternatives)
+- Wallpapers: the four theme wallpapers are bundled in [`wallpapers/`](wallpapers/) and installed to `~/Pictures/Wallpapers/` if not already present (edit `niri/rice/themes/index.tsv` or use the wallpaper browser for alternatives)
 
 > `wally` and `foto` are installed through their official one-line installers from
 > [SONGOKU00mjk/WALLY](https://github.com/SONGOKU00mjk/WALLY) and
@@ -250,7 +253,7 @@ The installer:
 3. Backs up replaced config files to `~/.config/niri-rice-backup-<timestamp>/`.
 4. Symlinks the repo's `niri/`, `waybar/`, `mako/`, `foto/` and `foot/` directories into `~/.config/`, and `bin/{rice,rice-menu}` into `~/.local/bin/`. There are no copies: the repo **is** the live config, so editing a file in the checkout takes effect on the next reload and `git status` shows real changes.
 5. Copies the bundled wallpapers to `~/Pictures/Wallpapers/` (without overwriting existing files).
-6. Symlinks the saved or default theme (`mocha`) and animation (`glide`) fragments before any reload (safe for live reload).
+6. Renders the saved or default theme (`mocha`) palette through the templates and symlinks the animation (`glide`) before any reload (safe for live reload).
 7. Applies the saved or theme-default wallpaper through Wally, reloads Mako, and cleanly restarts a running Waybar (its config shape changed).
 
 Overrides: `DEFAULT_THEME=mauve DEFAULT_ANIMATION=tv_crt ./install.sh`. Existing state is preserved on re-run; remove `~/.config/niri/rice/state/` to return to installer defaults.
@@ -274,7 +277,7 @@ Adjust these after cloning for your hardware:
 - `niri/config.d/input.kdl` → keyboard layouts (`us,ara`); `niri/config.d/cursor.kdl` → `xcursor-theme` (`Bibata-Modern-Ice`)
 - `waybar/modules/left.jsonc` → `temperature#cpu` / `temperature#gpu` (`hwmon-name`: `k10temp`, `amdgpu`)
 - `waybar/modules/right.jsonc` → `network.interface` (`enp10s0`) and `niri/language` formats (`EN` / `AR`)
-- `niri/rice/themes/*/meta` → wallpaper filenames and GTK/icon theme names
+- `niri/rice/themes/index.tsv` → theme order, tagline, wallpaper filename and GTK/icon theme names; `niri/rice/themes/*/palette` → colors
 
 The configuration assumes a Wayland session with `mako`, `waybar`, `wally`, `foto`, and `rice` (the Niri binds call `~/.local/bin/rice` directly; screenshots use Niri's built-in actions).
 
@@ -303,7 +306,8 @@ niri-config/
 │   │   ├── binds.kdl        # includes binds/*.kdl
 │   │   └── binds/           # apps, rice, media, focus, move, workspaces, layout, system
 │   └── rice/
-│       ├── themes/          # cappuccino, mocha, mauve, tokyo-night (+ index.tsv)
+│       ├── themes/          # one palette per theme + index.tsv metadata
+│       ├── templates/       # shared niri/waybar/mako/foto/foot config templates
 │       └── animations/      # 19 community animations + default.kdl, meta.tsv, MIT LICENSE
 ├── waybar/
 │   ├── config.jsonc
@@ -332,10 +336,11 @@ Installed layout (all symlinks into the checkout):
 Runtime files inside the checkout (gitignored):
 
 ```
-niri/rice/current/{theme.kdl,animation.kdl}   -> active theme/animation files
+niri/rice/current/theme.kdl                   -> rendered from active theme palette + templates/niri.kdl
+niri/rice/current/animation.kdl               -> symlink to active animation
 niri/rice/state/{theme,animation,wallpaper}   -> saved selections
-waybar/rice/colors.css                        -> generated palette
-mako/rice/theme.conf, foto/rice/current.rasi, foot/rice.ini -> active theme files
+waybar/rice/colors.css                        -> rendered from templates/waybar.css (written in place)
+mako/rice/theme.conf, foto/rice/current.rasi, foot/rice.ini -> rendered theme files
 ```
 
 ## Notes & uninstall
