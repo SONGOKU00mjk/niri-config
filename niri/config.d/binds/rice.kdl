@@ -3,5 +3,5 @@ binds {
     Mod+Shift+T hotkey-overlay-title="RICE Themes: Foto live picker" { spawn-sh "$HOME/.local/bin/rice menu themes"; }
     Mod+Shift+A hotkey-overlay-title="Niri Animations: Foto live picker" { spawn-sh "$HOME/.local/bin/rice menu animations"; }
     Mod+Shift+W hotkey-overlay-title="Wallpapers: Foto x wally" { spawn "foto" "wallpaper"; }
-    Mod+Shift+S hotkey-overlay-title="Screenshot Region" { spawn "$HOME/.local/bin/screenshot-region"; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot Region" { screenshot; }
 }

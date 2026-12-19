@@ -4,7 +4,7 @@ A compact, resource-light [Niri](https://github.com/YaLTeR/niri) desktop setup b
 
 Four coordinated themes restyle the compositor, bar, notifications, launcher, terminals, GTK apps, icons and wallpaper together. **4 themes** and **20 window animations** (19 from [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection) plus Niri's stock motion) can be switched live without restarting the session.
 
-Everything is plain files and tiny shell/Python helpers — no daemon, no framework, no background polling.
+Everything is plain files and tiny shell/Python helpers — no daemon, no framework, no background polling. Gaming-friendly defaults include on-demand VRR, game window rules that skip desktop-only compositor effects, and Niri's built-in screenshot tool (no `slurp`/`grim` needed).
 
 ## One-click install
 
@@ -125,6 +125,7 @@ include "config.d/input.kdl"
 include "config.d/outputs.kdl"
 include "config.d/blur.kdl"
 include "config.d/general.kdl"
+include "config.d/gaming.kdl"
 include "config.d/startup.kdl"
 include "config.d/window-rules.kdl"
 include "config.d/layer-rules.kdl"
@@ -134,7 +135,7 @@ include "config.d/cursor.kdl"
 include "config.d/debug.kdl"
 ```
 
-`config.d/` splits settings by concern: `input.kdl`, `outputs.kdl`, `blur.kdl`, `general.kdl`, `startup.kdl`, `window-rules.kdl`, `layer-rules.kdl`, `environment.kdl`, `cursor.kdl`, `debug.kdl`. `binds.kdl` includes the per-topic binding files under `config.d/binds/` (`apps`, `rice`, `media`, `focus`, `move`, `workspaces`, `layout`, `system`).
+`config.d/` splits settings by concern: `input.kdl`, `outputs.kdl`, `blur.kdl`, `general.kdl`, `gaming.kdl`, `startup.kdl`, `window-rules.kdl`, `layer-rules.kdl`, `environment.kdl`, `cursor.kdl`, `debug.kdl`. `binds.kdl` includes the per-topic binding files under `config.d/binds/` (`apps`, `rice`, `media`, `focus`, `move`, `workspaces`, `layout`, `system`).
 
 `theme.kdl` owns the whole `layout` block because Niri replaces rather than merges duplicate `layout` blocks across includes; that guarantees the active window always gets its 3px accent-gradient border while inactive windows stay clean.
 
@@ -145,7 +146,7 @@ Live-preview binds:
 | `Mod+Shift+T` | Theme picker — Foto live preview (Enter applies, Esc reverts) |
 | `Mod+Shift+A` | Animation picker — Foto live preview (Enter applies, Esc reverts) |
 | `Mod+Shift+W` | Wallpaper browser — Foto images mode, picks go through `rice`/Wally |
-| `Mod+Shift+S` | Region screenshot (`slurp` + `grim`, saves to `~/Pictures/Screenshots`, copies to clipboard, notifies) |
+| `Mod+Shift+S` | Region screenshot using Niri's built-in screenshot tool (saves to `~/Pictures/Screenshots`) |
 
 Application binds:
 
@@ -157,7 +158,14 @@ Application binds:
 | `Mod+B` | `firefox` |
 | `Mod+G` | `irori` (optional — install via [irori-app/irori](https://github.com/irori-app/irori) or `--with-irori`) |
 
-The familiar Niri binds (columns, workspaces 1–9, column width presets, overview `Mod+O`, fullscreen `Mod+Shift+F`, volume/media keys, screenshots with `Print`, `Super+Alt+L` swaylock, etc.) are kept. Terminals and Foto share the rounded, blurred window/layer rules.
+The familiar Niri binds (columns, workspaces 1–9, column width presets, overview `Mod+O`, fullscreen `Mod+Shift+F`, volume/media keys, screenshots with `Print`, `Super+Alt+L` swaylock, etc.) are kept. `Print`, `Ctrl+Print` and `Alt+Print` use Niri's built-in region/screen/window screenshot actions. Terminals and Foto share the rounded, blurred window/layer rules.
+
+### Gaming
+
+- **VRR:** outputs use on-demand VRR; game windows (Steam native titles, Proton/Wine `.exe` windows, Lutris, Heroic, Gamescope) and mpv enable it. `debug { skip-cursor-only-updates-during-vrr }` avoids cursor-only refreshes while VRR is active.
+- **Game window rules (`config.d/gaming.kdl`):** games bypass desktop-only compositor effects — no rounded-corner clipping, focus ring/border, shadow or blur.
+- **Environment:** `mesa_glthread "true"` enables threaded OpenGL dispatch for Mesa/AMD games; the config already prefers Wayland and Xwayland satellite handling via Niri.
+- **Screenshots:** Niri's built-in tool handles region (`Mod+Shift+S`), screen (`Ctrl+Print`) and window (`Alt+Print`) captures; screenshots are written to `~/Pictures/Screenshots/` by `screenshot-path`.
 
 At login, `rice wallpaper-restore` starts/reuses the Wally daemon and restores the saved wallpaper (falling back to the active theme's default).
 
@@ -203,7 +211,7 @@ State is plain text under `~/.config/niri/rice/state/` (`theme`, `animation`, `w
 The installer detects the OS and installs missing core packages automatically on Arch, Debian/Ubuntu, Fedora, openSUSE, Alpine and Void. In short you need:
 
 - `niri` (26.04 tested), `waybar` (0.16 tested), `mako`, `foot`, `foto`, `wally`
-- `slurp`, `grim`, `wl-clipboard`, `libnotify`, `cliphist`, `playerctl`
+- `wl-clipboard`, `libnotify`, `cliphist`, `playerctl` (screenshots use Niri's built-in tool — no `slurp`/`grim`)
 - `python3` (Waybar layout badge), `glib2`/`gsettings` (`glib2` or `libglib2.0-bin`)
 - Optional: `irori` — a game launcher (not required by the desktop; install it from [irori-app/irori](https://github.com/irori-app/irori) or with `--with-irori`)
 - Optional GTK themes/icons used by the palettes: `adw-gtk3`, `Tokyonight-Dark`, `Catppuccin-SE`, `catppuccin-mocha-mauve-standard+default`
@@ -241,7 +249,7 @@ The installer:
 1. Installs missing core dependencies via your package manager, plus `wally`/`foto` via their official installers (skip with `--no-deps`).
 2. Optionally installs Irori with its official installer when `--with-irori` is given.
 3. Backs up replaced config files to `~/.config/niri-rice-backup-<timestamp>/`.
-4. Installs `rice`, `rice-menu`, `screenshot-region` to `~/.local/bin/` and the theme/animation libraries to `~/.config/niri/rice/`.
+4. Installs `rice` and `rice-menu` to `~/.local/bin/` and the theme/animation libraries to `~/.config/niri/rice/`.
 5. Copies the Niri, Waybar, Mako, Foto and Foot configs, plus the bundled wallpapers to `~/Pictures/Wallpapers/` (without overwriting existing files).
 6. Seeds both Niri include fragments before any reload (safe for live reload), then applies the saved or default theme (`mocha`) and animation (`glide`).
 7. Applies the saved or theme-default wallpaper through Wally, reloads Mako, and cleanly restarts a running Waybar (its config shape changed).
@@ -267,7 +275,7 @@ Adjust these after cloning for your hardware:
 - `waybar/modules/right.jsonc` → `network.interface` (`enp10s0`) and `niri/language` formats (`EN` / `AR`)
 - `niri/rice/themes/*/meta` → wallpaper filenames and GTK/icon theme names
 
-The configuration assumes a Wayland session with `mako`, `waybar`, `wally`, `foto`, and `rice` (the Niri binds call `~/.local/bin/rice` and `~/.local/bin/screenshot-region` directly).
+The configuration assumes a Wayland session with `mako`, `waybar`, `wally`, `foto`, and `rice` (the Niri binds call `~/.local/bin/rice` directly; screenshots use Niri's built-in actions).
 
 ## File layout
 
@@ -276,8 +284,7 @@ niri-config/
 ├── install.sh
 ├── bin/
 │   ├── rice                 # theme/animation/wallpaper/GTK/Waybar/Mako switcher
-│   ├── rice-menu            # Foto script-mode live preview picker
-│   └── screenshot-region
+│   └── rice-menu            # Foto script-mode live preview picker
 ├── niri/
 │   ├── config.kdl           # entry point; includes rice/current/* and config.d/*
 │   ├── config.d/
@@ -285,10 +292,11 @@ niri-config/
 │   │   ├── outputs.kdl      # display mode + VRR
 │   │   ├── blur.kdl         # blur quality
 │   │   ├── general.kdl      # prefer-no-csd, screenshot path
+│   │   ├── gaming.kdl       # game VRR + skip compositor effects for games
 │   │   ├── startup.kdl      # mako, waybar, clipboard, wallpaper restore
-│   │   ├── window-rules.kdl # PiP, rounded corners, Foot blur, VRR
+│   │   ├── window-rules.kdl # PiP, rounded corners, Foot blur, mpv VRR
 │   │   ├── layer-rules.kdl  # Foto, Waybar, Mako, Wally
-│   │   ├── environment.kdl  # Wayland app env vars
+│   │   ├── environment.kdl  # Wayland app env vars + mesa_glthread
 │   │   ├── cursor.kdl       # cursor theme + size
 │   │   ├── debug.kdl        # VRR cursor debug flag
 │   │   ├── binds.kdl        # includes binds/*.kdl
@@ -312,10 +320,10 @@ niri-config/
 Installed runtime locations:
 
 ```
-~/.local/bin/{rice,rice-menu,screenshot-region}
+~/.local/bin/{rice,rice-menu}
 ~/.config/niri/rice/{themes,animations,current,state}/
 ~/.config/niri/config.kdl
-~/.config/niri/config.d/{input,outputs,blur,general,startup,window-rules,layer-rules,binds,environment,cursor,debug}.kdl
+~/.config/niri/config.d/{input,outputs,blur,general,gaming,startup,window-rules,layer-rules,binds,environment,cursor,debug}.kdl
 ~/.config/niri/config.d/binds/{apps,rice,media,focus,move,workspaces,layout,system}.kdl
 ~/.config/waybar/{config.jsonc,style.css,modules/*.jsonc,rice/*.css,scripts/{niri-layout.py,toggle_network.sh}}
 ~/.config/mako/{config,rice/theme.conf}
@@ -328,7 +336,7 @@ Installed runtime locations:
 - **Foto .rasi timing:** Foto loads its `.rasi` once at launch. `rice theme set` writes the new `current.rasi` immediately; the next Foto window uses it. (The picker itself previews colors by applying the theme live to Niri/Waybar/Mako/terminal/wallpaper.)
 - **Waybar reload:** `rice theme set` never sends `SIGUSR2`; it rewrites `colors.css` in place and relies on `reload_style_on_change`, preserving tray/SNI registrations. Only `install.sh` restarts Waybar because the module layout changes.
 - **Wally:** switching themes uses `wally set -m fill --transition fade --duration 350`; if no daemon is reachable, `rice` starts one detached.
-- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, then remove `~/.local/bin/{rice,rice-menu,screenshot-region}`, `~/.config/niri/rice/`, `~/.config/niri/config.d/`, `~/.config/waybar/rice/`, `~/.config/waybar/scripts/{niri-layout.py,toggle_network.sh}`, `~/.config/mako/rice/`, and `~/.config/foto/rice/`, and `~/.config/foot/rice.ini`. `niri msg action load-config-file` reloads the restored Niri config.
+- **Uninstall:** restore the files you want from the latest `~/.config/niri-rice-backup-*`, then remove `~/.local/bin/{rice,rice-menu}`, `~/.config/niri/rice/`, `~/.config/niri/config.d/`, `~/.config/waybar/rice/`, `~/.config/waybar/scripts/{niri-layout.py,toggle_network.sh}`, `~/.config/mako/rice/`, and `~/.config/foto/rice/`, and `~/.config/foot/rice.ini`. `niri msg action load-config-file` reloads the restored Niri config.
 
 ## Credits & license
 

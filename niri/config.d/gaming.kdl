@@ -1,0 +1,35 @@
+// Gaming and video playback optimizations.
+// Games get on-demand VRR and skip desktop-only compositor work (rounded-corner
+// clipping, borders, shadows, blur). Matches Steam native games, Proton/Wine
+// .exe windows, Lutris, Heroic and Gamescope.
+
+window-rule {
+    match app-id=r#"^steam_app_"#
+    match app-id=r#"\.exe$"#
+    match app-id=r#"^lutris$"#
+    match app-id=r#"^net\.lutris\.Lutris$"#
+    match app-id=r#"^heroic$"#
+    match app-id=r#"^gamescope$"#
+
+    variable-refresh-rate true
+    geometry-corner-radius 0
+    clip-to-geometry false
+    background-effect {
+        blur false
+    }
+    focus-ring {
+        off
+    }
+    border {
+        off
+    }
+    shadow {
+        off
+    }
+}
+
+// Video players also get VRR.
+window-rule {
+    match app-id="^mpv$"
+    variable-refresh-rate true
+}

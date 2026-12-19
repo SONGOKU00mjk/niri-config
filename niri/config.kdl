@@ -3,7 +3,7 @@
 // (rice/current/theme.kdl); animations live in
 // rice/current/animation.kdl. Switch both live:
 //   Mod+Shift+T  themes       Mod+Shift+A  animations
-//   Mod+Shift+W  wallpapers   Mod+Shift+S  region screenshot
+//   Mod+Shift+W  wallpapers   Mod+Shift+S  region screenshot (built-in)
 // CLI: rice theme set <id> · rice animation set <id>
 //
 // Everything else is split by concern under config.d/.
@@ -15,6 +15,7 @@ include "config.d/input.kdl"
 include "config.d/outputs.kdl"
 include "config.d/blur.kdl"
 include "config.d/general.kdl"
+include "config.d/gaming.kdl"
 include "config.d/startup.kdl"
 include "config.d/window-rules.kdl"
 include "config.d/layer-rules.kdl"

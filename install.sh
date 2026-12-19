@@ -142,8 +142,6 @@ install_deps() {
             need mako mako
             need foot foot
             need python3 python
-            need slurp slurp
-            need grim grim
             need wl-copy wl-clipboard
             need notify-send libnotify
             need gsettings glib2
@@ -156,8 +154,6 @@ install_deps() {
             need mako mako-notifier
             need foot foot
             need python3 python3
-            need slurp slurp
-            need grim grim
             need wl-copy wl-clipboard
             need notify-send libnotify-bin
             need gsettings libglib2.0-bin
@@ -170,8 +166,6 @@ install_deps() {
             need mako mako
             need foot foot
             need python3 python3
-            need slurp slurp
-            need grim grim
             need wl-copy wl-clipboard
             need notify-send libnotify
             need gsettings glib2
@@ -184,8 +178,6 @@ install_deps() {
             need mako mako
             need foot foot
             need python3 python3
-            need slurp slurp
-            need grim grim
             need wl-copy wl-clipboard
             need notify-send libnotify-tools
             need gsettings glib2-tools
@@ -198,8 +190,6 @@ install_deps() {
             need mako mako
             need foot foot
             need python3 python3
-            need slurp slurp
-            need grim grim
             need wl-copy wl-clipboard
             need notify-send libnotify
             need gsettings glib
@@ -212,8 +202,6 @@ install_deps() {
             need mako mako
             need foot foot
             need python3 python3
-            need slurp slurp
-            need grim grim
             need wl-copy wl-clipboard
             need notify-send libnotify
             need gsettings glib
@@ -222,7 +210,7 @@ install_deps() {
             ;;
         *)
             printf 'install.sh: distro not recognised (%s); skipping system package installation.\n' "$OS_NAME" >&2
-            printf 'install.sh: install niri, waybar, mako, foot, python3, slurp, grim, wl-clipboard, libnotify, cliphist and playerctl manually.\n' >&2
+            printf 'install.sh: install niri, waybar, mako, foot, python3, wl-clipboard, libnotify, cliphist and playerctl manually.\n' >&2
             ;;
     esac
 
@@ -274,7 +262,7 @@ install_deps() {
     fi
 
     local -a still_missing=()
-    for cmd in niri waybar mako foot wally foto wl-copy notify-send gsettings slurp grim cliphist playerctl; do
+    for cmd in niri waybar mako foot wally foto wl-copy notify-send gsettings cliphist playerctl; do
         command -v "$cmd" >/dev/null 2>&1 || still_missing+=("$cmd")
     done
     if ((${#still_missing[@]})); then
@@ -327,7 +315,8 @@ done
 
 install -m 0755 "$SRC/bin/rice" "$BIN_DIR/rice"
 install -m 0755 "$SRC/bin/rice-menu" "$BIN_DIR/rice-menu"
-install -m 0755 "$SRC/bin/screenshot-region" "$BIN_DIR/screenshot-region"
+# Screenshots now use Niri's built-in tool; drop the old helper on upgrades.
+rm -f "$BIN_DIR/screenshot-region"
 
 rm -rf "$CONFIG_HOME/niri/rice/themes" "$CONFIG_HOME/niri/rice/animations"
 cp -a "$SRC/niri/rice/themes" "$CONFIG_HOME/niri/rice/themes"

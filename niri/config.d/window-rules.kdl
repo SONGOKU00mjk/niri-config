@@ -21,11 +21,8 @@ window-rule {
     }
 }
 
-// Variable refresh rate for video players and games.
+// Variable refresh rate for video players (games live in gaming.kdl).
 window-rule {
     match app-id="^mpv$"
-    match app-id=r#"^steam_app_faugus04b4b5fb$"#
-    match app-id="steam_app_default"
-    match app-id=r#"^.*\.exe$"#
     variable-refresh-rate true
 }
