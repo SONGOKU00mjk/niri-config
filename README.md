@@ -2,7 +2,7 @@
 
 A compact, resource-light [Niri](https://github.com/YaLTeR/niri) desktop setup built around **Foto**, **Waybar**, **Mako**, **Wally**, **Foot**, **mpv** and **Neovim**.
 
-Four coordinated themes restyle the compositor, bar, notifications, launcher, terminals, GTK apps, icons and wallpaper together. **4 themes** and **20 window animations** (19 from [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection) plus Niri's stock motion) can be switched live without restarting the session.
+Seven coordinated themes restyle the compositor, bar, notifications, launcher, terminals, GTK apps, icons and wallpaper together. **7 themes** and **20 window animations** (19 from [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection) plus Niri's stock motion) can be switched live without restarting the session.
 
 Everything is plain files and tiny shell/Python helpers — no daemon, no framework, no background polling. Gaming-friendly defaults include on-demand VRR, game window rules that skip desktop-only compositor effects, and Niri's built-in screenshot tool (no `slurp`/`grim` needed).
 
@@ -44,6 +44,9 @@ curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/insta
 | `mocha` | Mocha | Catppuccin Mocha · mauve & sapphire dusk | `76.png` | `catppuccin-mocha-mauve-standard+default` · `prefer-dark` | `Catppuccin-SE` | `#cba6f7` |
 | `mauve` | Mauve | Frappé lavender, rose & mauve velvet | `81.png` | `catppuccin-mocha-mauve-standard+default` · `prefer-dark` | `Catppuccin-SE` | `#ca9ee6` |
 | `tokyo-night` | Tokyo Night | neon midnight blue, cyan & violet | `13.png` | `Tokyonight-Dark` · `prefer-dark` | `Tokyonight-Dark` | `#7aa2f7` |
+| `neon-tide` | Neon Tide | electric cyan & orchid neon on deep indigo | `91.png` | `Tokyonight-Dark` · `prefer-dark` | `Tokyonight-Dark` | `#6dd0f2` |
+| `violet-bloom` | Violet Bloom | royal violet, orchid & twilight pink | `91.png` | `catppuccin-mocha-mauve-standard+default` · `prefer-dark` | `Catppuccin-SE` | `#b98cff` |
+| `cobalt-noir` | Cobalt Noir | midnight cobalt, ice blue & pale lavender | `91.png` | `Tokyonight-Dark` · `prefer-dark` | `Catppuccin-SE` | `#7cc7ff` |
 
 Wallpaper names in `niri/rice/themes/index.tsv` are resolved against `~/Pictures/Wallpapers`; an absolute path (or `~/...`) is also accepted. Pick any other wallpaper with `Mod+Shift+W`, or skip the theme wallpaper with `rice theme set <id> --no-wallpaper`.
 
@@ -71,6 +74,9 @@ The wallpaper selected by each theme is included in [`wallpapers/`](wallpapers/)
 | `mocha` | [`wallpapers/76.png`](wallpapers/76.png) |
 | `mauve` | [`wallpapers/81.png`](wallpapers/81.png) |
 | `tokyo-night` | [`wallpapers/13.png`](wallpapers/13.png) |
+| `neon-tide` | [`wallpapers/91.png`](wallpapers/91.png) |
+| `violet-bloom` | [`wallpapers/91.png`](wallpapers/91.png) |
+| `cobalt-noir` | [`wallpapers/91.png`](wallpapers/91.png) |
 
 `install.sh` copies any missing wallpaper into `~/Pictures/Wallpapers/`; existing files are left untouched. `niri/rice/themes/index.tsv` stores just the basename, resolved by `rice` against that folder.
 
@@ -248,7 +254,7 @@ The installer detects the OS and installs missing core packages automatically on
 - Optional: `irori` — a game launcher (not required by the desktop; install it from [irori-app/irori](https://github.com/irori-app/irori) or with `--with-irori`)
 - Optional GTK themes/icons used by the palettes: `adw-gtk3`, `Tokyonight-Dark`, `Catppuccin-SE`, `catppuccin-mocha-mauve-standard+default`
 - Optional fonts: `JetBrainsMono Nerd Font`, `ComicShannsMono Nerd Font`
-- Wallpapers: the four theme wallpapers are bundled in [`wallpapers/`](wallpapers/) and installed to `~/Pictures/Wallpapers/` if not already present (edit `niri/rice/themes/index.tsv` or use the wallpaper browser for alternatives)
+- Wallpapers: the theme wallpapers are bundled in [`wallpapers/`](wallpapers/) and installed to `~/Pictures/Wallpapers/` if not already present (edit `niri/rice/themes/index.tsv` or use the wallpaper browser for alternatives)
 
 > `wally` and `foto` are installed through their official one-line installers from
 > [SONGOKU00mjk/WALLY](https://github.com/SONGOKU00mjk/WALLY) and
@@ -347,7 +353,7 @@ niri-config/
 │   ├── style.css
 │   ├── rice/modules.css
 │   └── scripts/{niri-layout.py,toggle_network.sh}
-├── wallpapers/              # bundled theme wallpapers: 13.png, 67.jpg, 76.png, 81.png
+├── wallpapers/              # bundled theme wallpapers: 13.png, 67.jpg, 76.png, 81.png, 91.png
 ├── mako/config
 ├── foto/config.toml
 ├── foot/foot.ini

@@ -364,10 +364,10 @@ menu() {
     [[ -f "$meta" ]] || die "missing metadata file: $meta"
 
     local foto_args=(--show script)
-    # A compact picker for the four themes; the full 8-row list suits the 20
-    # animations (scroll for the rest).
+    # Show the full theme list; animations use the same 8-row viewport and
+    # scroll for the rest.
     if [[ "$kind" == themes ]]; then
-        foto_args+=(--lines 5)
+        foto_args+=(--lines 8)
     fi
     out="$(RICE_MENU="$kind" RICE_BIN="$SCRIPT_DIR/rice" "$FOTO_BIN" "${foto_args[@]}" 2>/dev/null)" || true
 
