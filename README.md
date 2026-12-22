@@ -2,37 +2,39 @@
 
 A compact, resource-light [Niri](https://github.com/YaLTeR/niri) desktop setup built around **Foto**, **Waybar**, **Mako**, **Wally**, **Foot**, **mpv** and **Neovim**.
 
-Seven coordinated themes restyle the compositor, bar, notifications, launcher, terminals, GTK apps, icons and wallpaper together. **7 themes** and **20 window animations** (19 from [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection) plus Niri's stock motion) can be switched live without restarting the session.
+Seven coordinated themes restyle the compositor, bar, notifications, launcher, terminal, GTK apps, icons and wallpaper together. **7 themes** and **20 window animations** (19 from [jgarza9788/niri-animation-collection](https://github.com/jgarza9788/niri-animation-collection) plus Niri's stock motion) switch live without restarting the session.
 
-Everything is plain files and tiny shell/Python helpers — no daemon, no framework, no background polling. Gaming-friendly defaults include on-demand VRR, game window rules that skip desktop-only compositor effects, and Niri's built-in screenshot tool (no `slurp`/`grim` needed).
+Everything is plain files plus tiny shell/Python helpers — no daemon, no framework, no background polling. Gaming-friendly defaults include on-demand VRR, game window rules that skip desktop-only compositor effects, and Niri's built-in screenshot tool.
+
+## Screenshots
+
+| Cappuccino | Mocha |
+| --- | --- |
+| ![Cappuccino — Foot with fastfetch and btop](screenshots/unixporn-cappuccino.jpg) | ![Mocha — Foot with fastfetch and btop](screenshots/unixporn-mocha.jpg) |
+| **Mauve** | **Tokyo Night** |
+| ![Mauve — Foot with fastfetch and btop](screenshots/unixporn-mauve.jpg) | ![Tokyo Night — Foot with fastfetch and btop](screenshots/unixporn-tokyo-night.jpg) |
+| **Neon Tide** | **Violet Bloom** |
+| ![Neon Tide — Foot with fastfetch and btop](screenshots/unixporn-neon-tide.jpg) | ![Violet Bloom — Foot with fastfetch and btop](screenshots/unixporn-violet-bloom.jpg) |
+| **Cobalt Noir** | **Foto theme picker** |
+| ![Cobalt Noir — Foot with fastfetch and btop](screenshots/unixporn-cobalt-noir.jpg) | ![Foto theme picker](screenshots/picker.jpg) |
+
+Each theme screenshot shows the live Waybar islands, the focused-window accent border, the theme wallpaper, and Foot tiled with fastfetch and btop. The three islands float over the wallpaper with blur; the middle island shows the focused window title. The Foto picker previews themes live and rolls back on `Esc`.
 
 ## One-click install
 
-Copy and paste this in a terminal:
+Copy and paste this into a terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/install.sh | bash
 ```
 
-The script detects your OS from `/etc/os-release` and picks the native package manager (`pacman` on Arch, `apt-get` on Debian/Ubuntu, `dnf` on Fedora, `zypper` on openSUSE, `apk` on Alpine, `xbps-install` on Void), installs only missing core dependencies, fetches `wally` and `foto` from their official release installers, backs up existing configs, and applies the default theme, animation and wallpaper. Add Irori (optional game launcher) with:
+The installer reads `/etc/os-release` and picks the native package manager (`pacman` on Arch, `apt-get` on Debian/Ubuntu, `dnf` on Fedora, `zypper` on openSUSE, `apk` on Alpine, `xbps-install` on Void). It installs only missing core dependencies, fetches `wally` and `foto` from their official release installers, backs up existing configs, and applies the default theme, animation and wallpaper.
+
+Add the optional Irori game launcher with:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/install.sh | bash -s -- --with-irori
 ```
-
-| Cappuccino | Mocha |
-| --- | --- |
-| ![Cappuccino](screenshots/cappuccino.jpg) | ![Mocha](screenshots/mocha.jpg) |
-| **Mauve** | **Tokyo Night** |
-| ![Mauve](screenshots/mauve.jpg) | ![Tokyo Night](screenshots/tokyo-night.jpg) |
-
-![Foto theme picker](screenshots/picker.jpg)
-
-| Foot + fastfetch + btop · Mocha | Foot + fastfetch + btop · Tokyo Night |
-| --- | --- |
-| ![Foot fastfetch Mocha](screenshots/unixporn-mocha.jpg) | ![Foot fastfetch Tokyo Night](screenshots/unixporn-tokyo-night.jpg) |
-
-*Screenshots show the live Waybar islands, floating Foot window with the focused-window accent border, Mako notification, wallpaper, Foto theme picker, and tiled Foot terminals running fastfetch + btop on the Mocha and Tokyo Night themes. The three islands at the top float over the wallpaper with blur; the middle island carries the focused window title.*
 
 ---
 
@@ -48,9 +50,9 @@ curl -fsSL https://raw.githubusercontent.com/SONGOKU00mjk/niri-config/main/insta
 | `violet-bloom` | Violet Bloom | royal violet, orchid & twilight pink | `91.png` | `catppuccin-mocha-mauve-standard+default` · `prefer-dark` | `Catppuccin-SE` | `#b98cff` |
 | `cobalt-noir` | Cobalt Noir | midnight cobalt, ice blue & pale lavender | `91.png` | `Tokyonight-Dark` · `prefer-dark` | `Catppuccin-SE` | `#7cc7ff` |
 
-Wallpaper names in `niri/rice/themes/index.tsv` are resolved against `~/Pictures/Wallpapers`; an absolute path (or `~/...`) is also accepted. Pick any other wallpaper with `Mod+Shift+W`, or skip the theme wallpaper with `rice theme set <id> --no-wallpaper`.
+Wallpaper names in `niri/rice/themes/index.tsv` are resolved against `~/Pictures/Wallpapers`; an absolute path (or `~/...`) is also accepted. Pick any other wallpaper with `Mod+Shift+W`, or keep the current wallpaper when switching with `rice theme set <id> --no-wallpaper`.
 
-Each theme is **one palette file** — `niri/rice/themes/<id>/palette` — with all app colors defined once. Shared templates in `niri/rice/templates/` hold the config structure, so adding a theme means adding a palette row to `niri/rice/themes/index.tsv` and a matching palette, not copying five config files.
+Each theme is **one palette file** — `niri/rice/themes/<id>/palette` — with all app colors defined once. Shared templates in `niri/rice/templates/` hold the config structure, so adding a theme means adding a palette row to `niri/rice/themes/index.tsv` and a matching palette file, not copying five config files.
 
 `rice theme set` renders the palette through the templates:
 
@@ -66,7 +68,7 @@ GTK/icon themes are applied through `gsettings` and `~/.config/gtk-{3,4}.0/setti
 
 ## Wallpapers
 
-The wallpaper selected by each theme is included in [`wallpapers/`](wallpapers/):
+The wallpaper selected by each theme is bundled in [`wallpapers/`](wallpapers/):
 
 | Theme | File |
 | --- | --- |
@@ -185,7 +187,7 @@ The familiar Niri binds (columns, workspaces 1–9, column width presets, overvi
 - **Environment:** `mesa_glthread "true"` enables threaded OpenGL dispatch for Mesa/AMD games; the config already prefers Wayland and Xwayland satellite handling via Niri.
 - **Screenshots:** Niri's built-in tool handles region (`Print`), screen (`Ctrl+Print`) and window (`Alt+Print`) captures; screenshots are written to `~/Pictures/Screenshots/` by `screenshot-path`.
 
-At login, `rice wallpaper-restore` starts/reuses the Wally daemon and restores the saved wallpaper (falling back to the active theme's default).
+At login, `rice wallpaper-restore` starts or reuses the Wally daemon and restores the saved wallpaper, falling back to the active theme's default.
 
 ### Mako
 
@@ -193,7 +195,7 @@ Base config `mako/config` sets layout/font/position and ends with `include=~/.co
 
 ### Foto
 
-- **Default look:** `foto/config.toml` points `theme_rasi` at `~/.config/foto/rice/current.rasi` (rendered by `rice theme set`; takes effect next launch).
+- **Default look:** `foto/config.toml` points `theme_rasi` at `~/.config/foto/rice/current.rasi` (rendered by `rice theme set`; takes effect on next launch).
 - **Script picker:** `[script] command = "$HOME/.local/bin/rice-menu"` gives Foto script mode a live-preview picker. The active row is star-marked and pinned to the top; arrow keys preview immediately, Enter commits, Esc rolls back both the theme and its wallpaper.
 - **Wallpaper browser:** `[wallpaper] command = "$HOME/.local/bin/rice wallpaper apply {path}"` routes picks through `rice` so Wally cross-fades and the choice persists across theme switches and logins.
 - **Modes:** `drun`, `images`, `script` (`Tab` / `Shift+Tab` cycle; wallpaper opens with `foto wallpaper`).
@@ -223,6 +225,7 @@ The LazyVim-based `~/.config/nvim/` setup is tracked under [`nvim/`](nvim/) and 
 - `lazy-lock.json` — pinned plugin revisions; `lazyvim.json` and `stylua.toml` complete the setup. The unused LazyVim starter example, README and nested-repo `.gitignore` were removed.
 
 Plugins install into Neovim's data directory (`~/.local/share/nvim/lazy/`) on first launch, so the config directory itself stays tiny and easy to share.
+
 ## CLI
 
 ```sh
@@ -240,7 +243,7 @@ rice wallpaper apply ~/Pictures/Wallpapers/13.png
 rice wallpaper-restore             # daemon + saved wallpaper (login hook)
 ```
 
-State is plain text under `~/.config/niri/rice/state/` (`theme`, `animation`, `wallpaper`, picker anchors); swap themes/animations by editing those files or via the CLI.
+State is plain text under `~/.config/niri/rice/state/` (`theme`, `animation`, `wallpaper`, picker anchors); swap themes or animations by editing those files or via the CLI.
 
 ## Install
 
@@ -288,7 +291,7 @@ The installer:
 2. Optionally installs Irori with its official installer when `--with-irori` is given.
 3. Backs up replaced config files to `~/.config/niri-rice-backup-<timestamp>/`.
 4. Copies the repo's `niri/`, `waybar/`, `mako/`, `foto/`, `foot/`, `mpv/` and `nvim/` directories into `~/.config/`, and `bin/{rice,rice-menu}` into `~/.local/bin/`. The installed files are real files, so the desktop does not depend on the checkout or an external drive. After editing the repo, re-run `./install.sh --no-deps` to copy the changes.
-5. Copies the bundled wallpapers to `~/Pictures/Wallpapers/` (without overwriting existing files).
+5. Copies the bundled wallpapers to `~/Pictures/Wallpapers/` without overwriting existing files.
 6. Renders the saved or default theme (`mocha`) palette through the templates and links the animation (`glide`) inside `~/.config/niri/rice/current/` before any reload (safe for live reload).
 7. Applies the saved or theme-default wallpaper through Wally, reloads Mako, and cleanly restarts a running Waybar (its config shape changed).
 
@@ -370,7 +373,7 @@ niri-config/
 │   ├── lua/config/          # lazy, options, keymaps, autocmds
 │   ├── lua/plugins/         # catppuccin colorscheme + plugin overrides
 │   └── lazy-lock.json       # pinned plugin revisions
-└── screenshots/
+└── screenshots/             # per-theme Foot + fastfetch + btop shots and picker preview
 ```
 
 Installed layout (real files copied from the checkout):
