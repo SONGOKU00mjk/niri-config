@@ -62,13 +62,26 @@ render_template() {
     printf '%s\n' "$text"
 }
 
-write_rendered() {
+render_to_tmp() {
     local tmpl="$1" dst="$2" tmp
     mkdir -p "$(dirname "$dst")"
     tmp="$(dirname "$dst")/.$(basename "$dst").tmp.$$"
     render_template "$tmpl" > "$tmp"
-    rm -f "$dst"
+    printf '%s\n' "$tmp"
+}
+
+write_rendered() {
+    local tmpl="$1" dst="$2" tmp
+    tmp="$(render_to_tmp "$tmpl" "$dst")"
     mv -f "$tmp" "$dst"
+}
+
+render_in_place() {
+    local tmpl="$1" dst="$2" tmp
+    tmp="$(render_to_tmp "$tmpl" "$dst")"
+    [[ -L "$dst" ]] && rm -f "$dst"
+    cat "$tmp" > "$dst"
+    rm -f "$tmp"
 }
 
 state_read() {
@@ -114,6 +127,15 @@ reload_mako() {
     fi
 }
 
+set_ini_key() {
+    local file="$1" key="$2" value="$3"
+    if grep -q "^${key}=" "$file"; then
+        sed -i -E "s|^${key}=.*|${key}=${value}|" "$file" 2>/dev/null || true
+    else
+        sed -i -E "/^\[Settings\]/a ${key}=${value}" "$file" 2>/dev/null || true
+    fi
+}
+
 apply_gtk() {
     local gtk="$1" scheme="$2" dark="$3" icons="${4:-}" f base theme_dir src dst item
     if command -v gsettings >/dev/null 2>&1; then
@@ -124,13 +146,16 @@ apply_gtk() {
         fi
     fi
     for f in "$CONFIG_HOME/gtk-3.0/settings.ini" "$CONFIG_HOME/gtk-4.0/settings.ini"; do
-        [[ -f "$f" ]] || continue
-        sed -i -E \
-            -e "s|^gtk-theme-name=.*|gtk-theme-name=$gtk|" \
-            -e "s|^gtk-application-prefer-dark-theme=.*|gtk-application-prefer-dark-theme=$dark|" \
-            "$f" 2>/dev/null || true
+        mkdir -p "$(dirname "$f")"
+        if [[ ! -f "$f" ]]; then
+            printf '[Settings]\n' > "$f"
+        elif ! grep -q '^\[Settings\]' "$f"; then
+            printf '[Settings]\n' >> "$f"
+        fi
+        set_ini_key "$f" gtk-theme-name "$gtk"
+        set_ini_key "$f" gtk-application-prefer-dark-theme "$dark"
         if [[ -n "$icons" ]]; then
-            sed -i -E "s|^gtk-icon-theme-name=.*|gtk-icon-theme-name=$icons|" "$f" 2>/dev/null || true
+            set_ini_key "$f" gtk-icon-theme-name "$icons"
         fi
     done
 
@@ -189,12 +214,9 @@ theme_list() {
     awk -F '\t' '{ print $1 "\t" $2 "\t" $3 }' "$idx"
 }
 
-theme_cycle() {
-    local dir="$1" cur idx id
-    cur="$(theme_current)"
-    idx="$THEMES_DIR/index.tsv"
-    [[ -f "$idx" ]] || die "no themes installed in $THEMES_DIR"
-    id="$(awk -F '\t' -v cur="$cur" -v dir="$dir" '
+cycle_id() {
+    local meta="$1" cur="$2" dir="$3"
+    awk -F '\t' -v cur="$cur" -v dir="$dir" '
         { ids[NR] = $1 }
         $1 == cur { at = NR }
         END {
@@ -205,7 +227,15 @@ theme_cycle() {
             else at = ((at - 2 + n) % n) + 1
             print ids[at]
         }
-    ' "$idx")"
+    ' "$meta"
+}
+
+theme_cycle() {
+    local dir="$1" cur idx id
+    cur="$(theme_current)"
+    idx="$THEMES_DIR/index.tsv"
+    [[ -f "$idx" ]] || die "no themes installed in $THEMES_DIR"
+    id="$(cycle_id "$idx" "$cur" "$dir")"
     theme_set "$id"
 }
 
@@ -231,9 +261,7 @@ theme_set() {
     write_rendered "$TEMPLATES_DIR/niri.kdl" "$CURRENT_DIR/theme.kdl"
     # Write in place so Waybar's reload_style_on_change watcher keeps the
     # file's inode and reloads only CSS (preserving tray/SNI registrations).
-    local colors="$CONFIG_HOME/waybar/rice/colors.css"
-    [[ -L "$colors" ]] && rm -f "$colors"
-    render_template "$TEMPLATES_DIR/waybar.css" > "$colors"
+    render_in_place "$TEMPLATES_DIR/waybar.css" "$CONFIG_HOME/waybar/rice/colors.css"
     write_rendered "$TEMPLATES_DIR/mako.conf" "$CONFIG_HOME/mako/rice/theme.conf"
     write_rendered "$TEMPLATES_DIR/foto.rasi" "$CONFIG_HOME/foto/rice/current.rasi"
     write_rendered "$TEMPLATES_DIR/foot.ini" "$CONFIG_HOME/foot/rice.ini"
@@ -248,8 +276,12 @@ theme_set() {
     [[ "${scheme:-prefer-dark}" == prefer-light ]] && dark=0
 
     if [[ -n "$wp" && "$skip_wallpaper" -eq 0 ]]; then
-        state_write wallpaper "$wp"
-        set_wallpaper_live "$wp"
+        if [[ -f "$wp" ]]; then
+            state_write wallpaper "$wp"
+            set_wallpaper_live "$wp"
+        else
+            printf 'rice: wallpaper not found: %s (keeping current)\n' "$wp" >&2
+        fi
     fi
     if [[ -n "$gtk" ]]; then
         apply_gtk "$gtk" "${scheme:-prefer-dark}" "$dark" "$icons"
@@ -282,18 +314,7 @@ animation_cycle() {
     cur="$(animation_current)"
     meta="$ANIM_DIR/meta.tsv"
     [[ -f "$meta" ]] || die "no animations installed in $ANIM_DIR"
-    id="$(awk -F '\t' -v cur="$cur" -v dir="$dir" '
-        { ids[NR] = $1 }
-        $1 == cur { at = NR }
-        END {
-            n = NR
-            if (n == 0) exit
-            if (!at) at = 1
-            if (dir == "next") at = (at % n) + 1
-            else at = ((at - 2 + n) % n) + 1
-            print ids[at]
-        }
-    ' "$meta")"
+    id="$(cycle_id "$meta" "$cur" "$dir")"
     animation_set "$id"
 }
 

@@ -304,6 +304,7 @@ After installation, verify:
 ```bash
 niri validate -c ~/.config/niri/config.kdl
 rice status
+./tests/rice-smoke.sh   # render/switch every theme in an isolated temp config
 ```
 
 If Niri was already running when you installed the copied configs, the installer reloads it; you can also run `niri msg action load-config-file` manually. The startup `rice wallpaper-restore` and `waybar` entries take effect at next login (the installer starts/restarts them for the current session).
@@ -373,6 +374,8 @@ niri-config/
 │   ├── lua/config/          # lazy, options, keymaps, autocmds
 │   ├── lua/plugins/         # catppuccin colorscheme + plugin overrides
 │   └── lazy-lock.json       # pinned plugin revisions
+├── tests/
+│   └── rice-smoke.sh        # isolated theme render/switch/rollback smoke test
 └── screenshots/             # per-theme Foot + fastfetch + btop shots and picker preview
 ```
 

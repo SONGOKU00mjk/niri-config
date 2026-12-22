@@ -264,16 +264,6 @@ install_deps() {
             || printf 'install.sh: foto install failed; install manually: https://github.com/SONGOKU00mjk/foto\n' >&2
     fi
 
-    if ((WITH_IORORI)); then
-        if command -v irori >/dev/null 2>&1; then
-            printf 'Irori already installed; skipping.\n'
-        else
-            printf 'Installing Irori (optional)...\n'
-            curl -fsSL https://packages.irori.app/install.sh | sh \
-                || printf 'install.sh: Irori install failed; see https://github.com/irori-app/irori\n' >&2
-        fi
-    fi
-
     local -a still_missing=()
     for cmd in niri waybar mako foot wally foto wl-copy notify-send gsettings cliphist playerctl mpv nvim; do
         command -v "$cmd" >/dev/null 2>&1 || still_missing+=("$cmd")
@@ -288,6 +278,16 @@ if ((INSTALL_DEPS)); then
     install_deps
 else
     printf 'Skipping dependency installation (--no-deps).\n'
+fi
+
+if ((WITH_IORORI)); then
+    if command -v irori >/dev/null 2>&1; then
+        printf 'Irori already installed; skipping.\n'
+    else
+        printf 'Installing Irori (optional)...\n'
+        curl -fsSL https://packages.irori.app/install.sh | sh \
+            || printf 'install.sh: Irori install failed; see https://github.com/irori-app/irori\n' >&2
+    fi
 fi
 
 # ---------------------------------------------------------------------------
